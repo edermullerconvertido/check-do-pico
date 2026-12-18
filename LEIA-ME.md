@@ -1,0 +1,63 @@
+# Check do Pico
+
+Site de previsão de ondas por nome de praia. O GitHub busca a previsão 4 vezes por dia e publica o site sozinho.
+
+## O que tem aqui
+
+| Arquivo | Para que serve |
+| --- | --- |
+| `.github/workflows/atualizar.yml` | A rotina: horários, busca da previsão e publicação |
+| `atualizar.py` | Baixa a previsão da NOAA e monta `site/dados/previsao.json` |
+| `requirements.txt` | Programas que o `atualizar.py` usa |
+| `site/index.html` | O site |
+| `site/praias.json` | As 512 praias: nome, cidade, posição e para onde a praia olha |
+| `site/capa.jpg` | Imagem que aparece ao mandar o link no WhatsApp |
+| `site/icone*`, `site/app.webmanifest` | Ícones, inclusive para a tela inicial do celular |
+
+O `site/dados/previsao.json` não fica no repositório. Ele é criado a cada rodada e vai direto para o ar.
+
+## Como colocar no ar
+
+1. Crie um repositório **público** no GitHub chamado `check-do-pico`, com a opção **Add README** ligada.
+2. Em **Add file > Upload files**, arraste tudo o que está dentro da pasta `subir` e clique em **Commit changes**.
+3. Em **Settings > Pages**, no campo **Source**, escolha **GitHub Actions**.
+4. Em **Add file > Create new file**, escreva o nome `.github/workflows/atualizar.yml`, cole o conteúdo do arquivo `atualizar.yml` e clique em **Commit changes**. Isso já dispara a primeira atualização.
+5. Na aba **Actions**, espere o sinal verde. O endereço é `https://SEU-USUARIO.github.io/check-do-pico/`.
+
+## Quando atualiza
+
+Às 2h37, 8h37, 14h37 e 20h37 de Brasília. O GitHub às vezes atrasa alguns minutos. Para forçar: aba **Actions > Atualizar previsão e publicar > Run workflow**.
+
+Se a busca falhar, nada é publicado e o site continua com a última previsão boa. Depois de 30 horas sem atualizar, a página mostra um aviso. O GitHub também manda email para o dono quando a rotina falha.
+
+## Corrigir ou incluir uma praia
+
+Abra `site/praias.json` no GitHub, clique no lápis, edite e salve. O site se atualiza sozinho. Cada praia é uma linha:
+
+- `id`: não pode repetir
+- `nome`, `cidade`, `uf`
+- `lat`, `lon`: posição da praia, com ponto decimal
+- `olha`: direção do mar visto da areia, em graus (0 norte, 90 leste, 180 sul, 270 oeste)
+- `abertura`: 18 números, um a cada 20 graus a partir do norte. 2 é mar aberto, 1 é mar que encontra terra entre 2 e 25 km, 0 é terra logo na frente
+- `apelidos`: outros nomes pelos quais ela é buscada
+- `aproximada`: `true` quando a posição é aproximada
+
+Para incluir uma praia, copie a linha da vizinha mais parecida e troque `id`, `nome`, `cidade`, `lat` e `lon`.
+
+## Domínio próprio
+
+Em **Settings > Pages > Custom domain**, escreva o domínio (exemplo: `www.seudominio.com.br`). No painel onde o domínio foi comprado, crie um registro **CNAME** com nome `www` apontando para `SEU-USUARIO.github.io`. Quando o GitHub liberar, marque **Enforce HTTPS** e rode a rotina uma vez, para a prévia do WhatsApp usar o endereço novo.
+
+## De onde vêm os dados
+
+- Ondas, vento, pressão e temperatura da água: modelos GFS e GFS-Wave da NOAA (Estados Unidos), dados abertos. O site mostra leituras tratadas, não o dado original, e não é um produto da NOAA.
+- Segunda opinião de altura e período: ECMWF Open Data, licença CC BY 4.0. O crédito no rodapé é obrigatório.
+- Posição e direção das praias: OpenStreetMap, licença ODbL. O crédito no rodapé é obrigatório.
+- Parte dos nomes e posições: [Surf Dawn](https://github.com/scgm11/surf-dawn-data). O projeto diz que os dados são públicos, mas não traz uma licença. Peça autorização ao autor antes de divulgar o site.
+
+## Limites
+
+- A previsão vai até 16 dias, com leitura às 9h e às 15h de Brasília. Até o 5º dia dá para planejar, do 6º ao 10º é tendência e daí em diante é só indicação.
+- O modelo calcula a onda em mar aberto, num ponto a até 35 km da praia. Fundo, pedra, ilha e boca de rio mudam o que chega na areia.
+- Cerca de 300 praias têm posição aproximada.
+- Não use para segurança no mar. Para isso valem os avisos da Marinha do Brasil.

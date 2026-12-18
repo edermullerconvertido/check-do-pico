@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Check do Pico</title>
+<meta name="description" content="Previsão de ondas para surfistas: busque a sua praia pelo nome e veja tamanho, swell, vento em km/h e temperatura da água, dia a dia.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Check do Pico">
+<meta property="og:title" content="Check do Pico: vai dar onda?"><meta property="og:description" content="Busque a sua praia pelo nome e veja onda, swell, vento e água, dia a dia.">
+<meta property="og:url" content="__URL__/"><meta property="og:image" content="__URL__/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="app.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06618f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap">
+<style>
+/* Check do Pico. Mar: azul oceano. Sol: laranja de fim de tarde. Archivo, larga nos titulos. */
+:root{color-scheme:light dark;--mar:#06618f;--mar2:#0b7fb0;--fundo:#053f5f;--sol:#ff7a2f;--areia:#ffe3c2;
+--bg:light-dark(#fff,#042c42);--ink:light-dark(#07293b,#eef8fb);--fraco:light-dark(#48697a,#a3c4d2);--linha:light-dark(#d3e3ea,#17506c);--suave:light-dark(#e7f4f9,#083a55);--azul:light-dark(#0b7fb0,#3fb6dd);--laranja:light-dark(#f26a1b,#ff8c47);--acao:light-dark(#06618f,#eef8fb);--acaoink:light-dark(#fff,#04293d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.lg{font-stretch:118%;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,40px)}p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;border-radius:8px}
+.w{padding-inline:max(16px,calc((100vw - 1200px)/2),env(safe-area-inset-left,0px))}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="misto" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--azul)"/><rect width="3.5" height="7" style="fill:var(--laranja)"/></pattern>
+<symbol id="marca" viewBox="0 0 56 48"><circle cx="43.5" cy="27.5" r="6.6" fill="#ff7a2f"/><path fill="currentColor" d="M2.2 25.6c-.9-1.2-.5-2.8.8-3.5l3.3-1.7c1.1-.6 2.5-.3 3.3.7l7.5 9.2C21.2 17 30.2 5.6 42.4 4.2 50 3.3 54.6 8.2 53.8 14.2c-.2 1.5-2 1.9-3 .8-3.4-3.7-9.3-3.5-13.6.5-5.6 5.2-9.6 14-13.3 24.6-.6 1.8-1.6 3.4-3.6 3.4-1.7 0-2.9-.8-4-2.2z"/></symbol>
+<symbol id="lupa" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20.5 20.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="seta" viewBox="-8 -8 16 16"><path d="M0-7 5 2H1.5V7h-3V2H-5Z" fill="currentColor"/></symbol>
+<symbol id="estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5h-5.5V14h-5v5.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Olhando o mar...</p></div>
+
+<style>
+.topo{position:sticky;top:0;z-index:20;background:var(--mar);color:#fff}
+.topo>div{display:flex;align-items:center;gap:14px;height:64px}
+.lg{display:flex;align-items:center;gap:9px;font-size:20px;text-decoration:none;white-space:nowrap}
+.lg svg{width:40px;height:34px}
+.topo .b{margin-left:auto;display:flex;align-items:center;gap:10px;height:44px;min-width:44px;border-radius:22px;padding:0 11px}
+.topo .b svg{width:22px;height:22px;flex:none}.topo .b span{display:none}
+.topo nav{display:none}
+.baixo{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.baixo button{height:60px;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--fraco);text-align:center}
+.baixo svg{width:23px;height:23px}.baixo [aria-current=page]{color:var(--acao)}.baixo [aria-current=page] svg{color:var(--laranja)}
+@media(min-width:800px){.baixo{display:none}.topo .b{background:#ffffff24;padding:0 18px;width:340px;margin-left:24px}.topo .b:hover{background:#ffffff38}.topo .b span{display:block;font-weight:500}.topo nav{display:flex;gap:6px;margin-left:auto}.topo nav button{height:44px;padding:0 14px;border-radius:22px;font-weight:600}.topo nav button:hover{background:#ffffff24}.topo nav [aria-current=page]{box-shadow:inset 0 -3px var(--sol);border-radius:0}}
+
+</style>
+<header class="topo"><div class="w">
+<a class="lg" href="#inicio"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</a>
+<button class="b" type="button" data-busca><svg aria-hidden="true"><use href="#lupa"/></svg><span>Buscar praia ou cidade</span></button>
+<nav aria-label="Principal"><button type="button" data-ir="inicio">Início</button><button type="button" data-ir="meu">Meu pico</button></nav>
+</div></header>
+
+<style>
+.hero{position:relative;background:var(--mar);color:#fff;overflow:clip;isolation:isolate}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#inicio .hero>div{min-height:clamp(640px,88svh,760px);padding-top:clamp(26px,5vw,64px)}
+#inicio h1{font-size:clamp(44px,7.2vw,84px);line-height:.96}
+#inicio .sub{font-size:clamp(17px,1.6vw,20px);max-width:27em;margin:14px 0 22px;line-height:1.4;text-wrap:balance}
+.campo{display:flex;align-items:center;gap:12px;width:min(100%,520px);height:60px;border-radius:30px;background:#fff;color:#33566a;padding:0 8px 0 20px;font-size:17px;box-shadow:0 10px 30px #04293d40}
+.campo svg{width:24px;height:24px;color:#06618f;flex:none}.campo b{margin-left:auto;background:var(--sol);color:#04293d;border-radius:22px;height:44px;padding:0 20px;display:grid;place-items:center;font-weight:700;font-size:16px}
+.campo span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cont{margin-top:12px;font-size:15px;font-weight:500}
+.atalhos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;max-width:560px}
+.atalhos button{height:44px;padding:0 16px;border-radius:22px;background:#04466a8c;font-weight:600;display:flex;align-items:center;gap:7px}.atalhos button:hover{background:#04466ad9}
+.atalhos svg{width:16px;height:16px;fill:var(--sol);color:var(--sol)}
+@media(min-width:800px){#inicio .hero>div{min-height:clamp(560px,78svh,700px)}}
+</style>
+<div class="aviso" id="aviso" hidden><p class="w"></p></div>
+<main>
+<div id="inicio" hidden>
+<section class="hero"><canvas data-cena="inicio" aria-hidden="true"></canvas><div class="w">
+<h1>Vai dar onda?</h1>
+<p class="sub">Busque a sua praia pelo nome e veja onda, swell, vento e água, dia a dia até <span id="ate"></span>.</p>
+<button class="campo" type="button" data-busca><svg aria-hidden="true"><use href="#lupa"/></svg><span>Nome da praia</span><b>Buscar</b></button>
+<p id="cont"></p>
+<div class="atalhos" id="atalhos"></div>
+</div></section>
+
+<style>
+.melhor{padding-block:clamp(32px,5vw,64px) 0}
+.melhor .cab{display:grid;gap:16px;margin-bottom:8px}
+.rola{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px;scroll-snap-type:x proximity}
+.rola::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--suave);font-weight:600;white-space:nowrap;scroll-snap-align:center}
+.chip[aria-pressed=true]{background:var(--acao);color:var(--acaoink)}
+.sel{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--fraco);font-weight:600}
+.sel select{appearance:none;height:48px;border:0;border-radius:24px;padding:0 44px 0 20px;font:700 16px Archivo,sans-serif;color:var(--ink);background:var(--suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23f26a1b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center/12px;max-width:100%;flex:1}
+.sel option{color:#07293b;background:#fff}
+#mais{height:52px;margin-top:10px;padding:0 24px;border-radius:26px;background:var(--acao);color:var(--acaoink);font-weight:700}
+.lista .sp{grid-template-columns:minmax(0,1fr);min-height:60px}.lista .sp .nm,.lista .sp .q{grid-column:1;padding:0}.lista .sp .nm{color:var(--fraco)}
+.nm small{white-space:normal}
+.ordem{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;color:var(--fraco)}
+.ordem button{height:44px;font-weight:600}.ordem [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--laranja)}
+.duas{display:grid;gap:0}
+.lista{list-style:none;margin:0;padding:0}
+.lista li+li{border-top:1px solid var(--linha)}
+.lista button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:2px 0;align-items:center;padding:13px 0;min-height:76px}
+.lista button:hover .nm{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.lista svg.o{width:56px;height:42px;grid-row:1/3}
+.nm{font-weight:700;font-size:18px;line-height:1.2;grid-column:2/4;padding-left:12px}.nm small{font-weight:500;font-size:14px;color:var(--fraco)}
+.lista .q{font-size:14px;color:var(--fraco);grid-column:2;line-height:1.35;padding:0 8px 0 12px}.lista .q span{display:block}
+.lista .m{grid-column:4;grid-row:1;text-align:right;font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;white-space:nowrap}
+.lista .v{grid-column:3/5;grid-row:2;justify-self:end}
+.ver{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap}
+.ver i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ver i svg{width:13px;height:13px;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.v3 i{background:var(--sol)}.v3 svg{stroke:#04293d}.v2 i{background:var(--azul)}.v2 svg{stroke:light-dark(#fff,#04293d)}.v1 i,.v0 i{box-shadow:inset 0 0 0 2px var(--fraco)}.v1 svg,.v0 svg{stroke:var(--fraco)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--fraco);margin-top:14px}
+.leg span{display:inline-flex;align-items:center;gap:7px}.leg svg{width:16px;height:16px;border-radius:4px}
+.mapa{position:relative;background:var(--mar);color:#fff;margin:28px -16px 0;overflow:clip}
+.mapa svg.br{display:block;width:100%}
+.mapa button{position:absolute;min-height:36px;padding:0 4px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;white-space:nowrap;transform:translateY(-50%)}
+.mapa button b{font-weight:800;font-stretch:110%}.mapa button.t{color:#04293d}.mapa button:hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:900px){.melhor .cab{grid-template-columns:1fr auto auto;align-items:center;gap:16px 32px}.melhor .cab .rola{grid-column:1/-1}.duas{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:stretch}.mapa{margin:8px calc(max(16px,(100vw - 1200px)/2)*-1) 0 0}.lista button{grid-template-columns:72px minmax(0,1fr) auto auto}.lista svg.o{width:72px;height:52px}}
+</style>
+<section class="w melhor" id="comparar">
+<div class="cab"><h2>Onde está melhor</h2><label class="sel">Estado<select id="uf"></select></label><div class="ordem" id="ordem"><button type="button" data-o="nota">Melhor mar</button><button type="button" data-o="onda">Maior onda</button><button type="button" data-o="vento">Menos vento</button></div><div class="rola" id="dias-inicio"></div></div>
+<div class="duas"><div><ol class="lista" id="lista"></ol><button type="button" id="mais" hidden></button><p class="nota" id="rep" style="margin-top:14px" hidden>Praias vizinhas podem dividir o mesmo ponto de previsão, por isso a altura se repete. O que muda de uma para outra é a orientação: se a ondulação entra e se o vento é terral ou maral.</p><p class="leg" data-legenda></p></div><div class="mapa" id="mapa"></div></div>
+</section>
+</div>
+
+<style>
+#pico .hero>div{display:flex;flex-direction:column;min-height:clamp(580px,78svh,690px);padding-top:18px;padding-bottom:18px}
+#pico h1{font-size:clamp(30px,5vw,56px);display:flex;align-items:center;gap:6px}
+.fav{width:44px;height:44px;display:grid;place-items:center;flex:none}.fav svg{width:26px;height:26px;fill:none}.fav[aria-pressed=true] svg{fill:var(--sol);color:var(--sol)}
+#cidade{margin-top:4px;font-size:17px;font-weight:500}#quando{margin-top:2px;font-size:17px;font-weight:700}
+.alt{display:flex;align-items:flex-end;gap:14px 18px;flex-wrap:wrap;margin-top:clamp(12px,1.8vw,24px)}
+.alt .g{font-size:clamp(60px,calc(18px + 12.5vw),136px);font-weight:900;font-stretch:120%;letter-spacing:-.05em;line-height:.84}
+.alt .g small{font-size:.42em;letter-spacing:0;margin-left:.1em}
+.selo{display:inline-flex;align-items:center;gap:8px;height:40px;border-radius:20px;padding:0 16px 0 10px;background:#fff;color:#04293d;font-weight:700;font-size:16px}
+.selo i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.selo i svg{width:15px;height:15px;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.selo.v3{background:var(--sol)}.selo.v3 i{background:#04293d}.selo.v3 svg{stroke:#fff}.selo.v2 i{background:#0b7fb0}.selo.v2 svg{stroke:#fff}.selo.v1 i,.selo.v0 i{box-shadow:inset 0 0 0 2px #48697a}.selo.v1 svg,.selo.v0 svg{stroke:#48697a}
+#frase{margin-top:16px;font-size:17px;line-height:1.4;max-width:25em;font-weight:500}
+.turno{margin-top:auto;align-self:center;display:flex;background:#04293de0;border-radius:26px;padding:4px}
+.turno button{height:44px;padding:0 20px;border-radius:22px;font-weight:600}.turno [aria-pressed=true]{background:#fff;color:#04293d}
+.aviso{position:relative;background:var(--areia);color:#4a2205;font-weight:600}.aviso p{padding-block:10px}
+@media(min-width:800px){#pico .hero>div{min-height:clamp(540px,74svh,640px);padding-top:34px;padding-bottom:26px}.turno{align-self:flex-start}}
+</style>
+<div id="pico" hidden>
+<section class="hero"><canvas data-cena="pico" role="img" id="desenho"></canvas><div class="w">
+<h1><span id="p-nome"></span><button class="fav" id="fav" type="button" aria-label="Salvar como meu pico"><svg aria-hidden="true"><use href="#estrela"/></svg></button></h1>
+<p id="cidade"></p><p id="quando"></p>
+<div class="alt"><span class="g num" id="p-alt"></span><span class="selo" id="p-selo"></span></div>
+<p id="frase"></p>
+<div class="turno" role="group" aria-label="Período do dia"><button type="button" data-h="9">Manhã, 9h</button><button type="button" data-h="15">Tarde, 15h</button></div>
+</div></section>
+
+<style>
+.tira{padding-top:24px}
+.tira .cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pass{display:none}
+.faixa{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:14px 12px 6px;gap:22px}
+.faixa::-webkit-scrollbar{display:none}
+.gr>p{position:sticky;left:4px;width:max-content;font-size:14px;font-weight:600;color:var(--fraco);padding-left:4px;margin-bottom:8px}
+.gr{flex:none}.gr>div{display:flex;gap:4px}
+.dia{flex:none;width:76px;border-radius:18px;padding:11px 4px 10px;display:grid;justify-items:center;text-align:center;gap:1px;line-height:1.25}
+.dia:hover{background:var(--suave)}
+.dia .s{font-size:14px;color:var(--fraco);white-space:nowrap}.dia .n{font-weight:800;font-stretch:112%;font-size:21px}
+.dia svg.o{width:60px;height:45px;margin:4px 0 5px}
+.dia .a{font-weight:800;font-size:17px;white-space:nowrap}.dia .p{font-size:14px;color:var(--fraco)}
+.dia .k{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;white-space:nowrap;margin-top:5px}.dia .k svg{width:13px;height:13px}.dia .u{font-size:13px;color:var(--fraco);line-height:1.1}
+.dia[aria-pressed=true]{background:var(--mar);color:#fff;--azul:#7fd4ee;--laranja:#ff9a57}.dia[aria-pressed=true] :is(.s,.p,.u){color:#d5edf6}
+@media(min-width:1180px){.faixa{justify-content:space-between;gap:8px;margin-inline:0;padding-inline:0}.dia{width:65px}.gr>div{gap:2px}}
+@media(min-width:800px) and (max-width:1179px){.pass{display:flex;gap:8px}.pass button{width:44px;height:44px;border-radius:50%;background:var(--suave);display:grid;place-items:center}.pass svg{width:16px;height:16px}}
+</style>
+<section class="w tira"><div class="cab"><h2>Dia a dia</h2><div class="pass"><button type="button" data-rola="-1" aria-label="Dias anteriores"><svg style="transform:rotate(-90deg)"><use href="#seta"/></svg></button><button type="button" data-rola="1" aria-label="Próximos dias"><svg style="transform:rotate(90deg)"><use href="#seta"/></svg></button></div></div>
+<div class="faixa" id="faixa"></div><p class="leg" data-legenda></p><p class="nota" id="de" style="margin-top:10px"></p></section>
+
+<style>
+.det{padding-block:clamp(36px,5vw,64px);display:grid;gap:36px}
+.det h3{font-size:22px;margin-bottom:12px}
+.bus{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center}
+.bus svg{width:100%;display:block}.bus text{font:700 15px Archivo,sans-serif;fill:var(--ink);text-anchor:middle}
+.vem{display:grid;gap:14px}.vem p{line-height:1.3}.vem small{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--fraco)}.vem small i{width:12px;height:12px;border-radius:50%}.vem b{font-size:26px;font-weight:800;font-stretch:112%;display:block;line-height:1.1}
+.vem em{font-style:normal;font-size:15px}
+.barra{display:grid;gap:5px;margin-bottom:16px}.barra p{display:flex;justify-content:space-between;gap:10px;font-size:15px}.barra p b{font-weight:700}
+.barra div{height:22px;border-radius:11px;background:var(--suave)}.barra div i{display:block;height:100%;border-radius:11px;min-width:4px}
+.nota{font-size:15px;color:var(--fraco);line-height:1.45}
+.ven{display:flex;align-items:flex-end;gap:10px}.ven b{font-size:64px;font-weight:900;font-stretch:118%;line-height:.85;letter-spacing:-.04em}.ven span{font-weight:600;line-height:1.2}
+.reg{position:relative;height:12px;border-radius:6px;background:var(--suave);margin:18px 0 6px}.reg i{position:absolute;inset:0 auto 0 0;border-radius:6px}.reg .r{background:color-mix(in srgb,var(--laranja) 35%,transparent)}.reg .v{background:var(--laranja)}
+.esc{display:flex;justify-content:space-between;font-size:13px;color:var(--fraco);margin-bottom:12px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;align-items:start;border-top:1px solid var(--linha);padding-top:26px}
+.tri .zap{grid-column:1/-1}.tri small{font-size:14px;color:var(--fraco);display:block}.tri b{font-size:clamp(24px,3.2vw,38px);font-weight:800;font-stretch:112%;line-height:1.15;display:block;white-space:nowrap}.tri b.s{font-size:clamp(17px,2vw,24px);font-stretch:100%;line-height:1.9}.tri b u{text-decoration:none;font-size:.6em}.tri span{font-size:14px;line-height:1.35;display:block}
+.zap{display:flex;justify-content:center;align-items:center;white-space:nowrap;height:52px;border-radius:26px;background:var(--sol);color:#04293d;font-weight:700;padding:0 24px;text-decoration:none}.zap:hover{background:#ff9150}
+@media(min-width:900px){.det{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 52px}.tri{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:40px}.tri .zap{grid-column:4;align-self:center}.bus{grid-template-columns:minmax(0,170px) minmax(0,1fr)}}
+</style>
+<section class="w det">
+<div><h3>De onde vem</h3><div class="bus"><svg viewBox="-100 -100 200 200" id="bussola" role="img"></svg><div class="vem" id="vem"></div></div></div>
+<div><h3>Swell ou vento?</h3><div id="parte"></div></div>
+<div><h3>Vento</h3><div id="vento"></div></div>
+<div class="tri" id="tri"></div>
+</section>
+
+<style>
+.top3{background:var(--mar);color:#fff;padding-block:clamp(32px,4.5vw,56px)}
+.top3 ol{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0}
+.top3 li+li{border-top:1px solid #ffffff3d}
+.top3 button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:16px 0;align-items:center}
+.top3 .d{font-weight:800;font-stretch:114%;font-size:21px;line-height:1.15}.top3 .h{font-weight:900;font-stretch:118%;font-size:34px;line-height:1;grid-row:1/3;grid-column:2}
+.top3 .x{font-size:15px;line-height:1.4;color:#d9eff8}.top3 button:hover .d{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(min-width:900px){.top3 ol{grid-template-columns:repeat(3,1fr);gap:40px}.top3 li+li{border:0}.top3 button{grid-template-columns:1fr;align-content:start;border-top:4px solid var(--sol);padding-top:16px}.top3 .h{grid-row:auto;grid-column:1;font-size:56px}}
+.outros{padding-block:clamp(32px,4.5vw,56px)}
+@media(min-width:900px){.outros .lista{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin-top:12px}.outros .lista li{border-top:1px solid var(--linha)}}
+</style>
+<section class="top3"><div class="w"><h2 id="t3"></h2><ol id="top3"></ol></div></section>
+<section class="w outros"><h2 id="o-tit"></h2><ol class="lista" id="outros"></ol></section>
+</div>
+
+<div id="vazio" hidden>
+<section class="hero"><canvas data-cena="inicio" aria-hidden="true"></canvas><div class="w" style="min-height:clamp(520px,66svh,600px);padding-top:clamp(22px,4vw,48px)">
+<h1 style="font-size:clamp(32px,5vw,60px)" id="v-nome"></h1><p id="v-cid" style="margin-top:6px;font-size:17px;font-weight:500"></p>
+<p style="margin-top:20px;font-size:18px;font-weight:600;max-width:24em;line-height:1.4">Esta praia já está no mapa, mas ainda não tem previsão por aqui.</p>
+</div></section>
+<section class="w outros"><h2 id="v-tit"></h2><ol class="lista" id="v-lista"></ol></section>
+</div>
+
+<style>
+footer{background:var(--fundo);color:#e4f3f9;padding-block:clamp(32px,4.5vw,56px);margin-top:0}
+#inicio:not([hidden])~footer{margin-top:0}
+footer .g{display:grid;gap:26px}
+footer details{border-top:1px solid #ffffff33}footer details:last-of-type{border-bottom:1px solid #ffffff33}
+footer summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}footer summary::-webkit-details-marker{display:none}
+footer summary::after{content:"";width:10px;height:10px;border:solid var(--sol);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none}footer details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+footer details div{padding-bottom:18px;display:grid;gap:10px;max-width:68ch;font-size:16px}
+footer .lg{font-size:26px}footer .lg svg{width:54px;height:46px}
+@media(max-width:799px){footer{padding-bottom:calc(93px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:900px){footer .g{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px}}
+</style>
+<footer><div class="w g">
+<div><p class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</p><p style="margin-top:14px;max-width:34em" id="lido"></p><p style="margin-top:12px;max-width:34em">Antes de entrar, olhe o mar de verdade e confira os avisos da Marinha do Brasil.</p></div>
+<div>
+<details><summary>Swell, onda de vento ou misto</summary><div><p>Swell é a ondulação formada longe, que chega mais organizada e com período maior. Onda de vento é curta, feita por vento de perto.</p><p>A regra do site: é swell quando o período passa de 7 s e a vaga do vento local tem menos da metade da energia. Com período de até 7 s, ou de 8 s dominado pela vaga, é onda de vento. É misto quando o período é de 9 s ou mais, mas a vaga tem metade da energia ou mais.</p></div></details>
+<details><summary>Terral, maral e lateral</summary><div><p>Terral sopra da terra para o mar e deixa a onda lisa. Maral sopra do mar para a terra e mexe a onda. Lateral cruza a praia.</p><p>O tipo usa a orientação aproximada de cada praia, estimada para este site. Uma praia vizinha virada para outro lado pode mudar de tipo.</p></div></details>
+<details><summary>O que quer dizer cada check</summary><div><p>É uma nota do próprio site, de 0 a 10. Conta até 6 pontos pela energia da onda (altura e período), até 2 pelo período acima de 6 s e de 2 a menos 2 pelo vento. Vento de até 9 km/h ganha sempre os 2 pontos.</p><p>De 7 para cima: vale a queda. De 5,5 a 6,9: dá pra surfar. De 4 a 5,4: fraquinho. Abaixo de 4: melhor esperar.</p><p>O site também olha se a costa deixa a ondulação entrar na praia. Entrando de lado, tira 1 ponto. Em praia abrigada daquela direção, tira 3.</p></div></details>
+<details><summary>Altura da onda e confiança</summary><div><p>A altura é a de mar aberto em frente à praia. Na hora de quebrar, ela pode ficar maior ou menor conforme o fundo.</p><p>Até o 5º dia dá pra planejar. Do 6º ao 10º é tendência. Daí em diante serve só como indicação.</p></div></details>
+<details><summary>De onde vêm os dados</summary><div><p>Onda, vento, pressão e água vêm dos modelos GFS-Wave e GFS, da <a href="https://www.noaa.gov/" target="_blank" rel="noopener">NOAA</a>, que são de domínio público. O modelo europeu vem dos dados abertos do <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF</a> (CC BY 4.0). O site calcula em cima desses dados: converte o vento para km/h, escolhe o ponto de mar de cada praia e dá a nota. Nem a NOAA nem o ECMWF revisam ou endossam o resultado.</p><p>São duas leituras por dia, 9h e 15h no horário de Brasília. Cada praia usa o ponto de mar aberto mais próximo.</p><p>A posição e a orientação das praias vêm do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, com apoio da base pública <a href="https://github.com/scgm11/surf-dawn-data" target="_blank" rel="noopener">Surf Dawn</a>. Parte delas tem posição aproximada.</p></div></details>
+</div></div></footer>
+</main>
+
+<nav class="baixo" aria-label="Navegação"><button type="button" data-ir="inicio"><svg aria-hidden="true"><use href="#casa"/></svg>Início</button><button type="button" data-busca><svg aria-hidden="true"><use href="#lupa"/></svg>Buscar</button><button type="button" data-ir="meu"><svg aria-hidden="true" fill="none"><use href="#estrela"/></svg>Meu pico</button></nav>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#04293db3}
+.cx{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--linha);z-index:1}
+.cx label{flex:1;display:flex;align-items:center;gap:10px;height:52px;border-radius:26px;background:var(--suave);padding:0 18px}.cx label svg{width:22px;height:22px;color:var(--azul);flex:none}
+.cx label:focus-within{outline:3px solid var(--sol)}
+.cx input{flex:1;border:0;background:none;outline:0;font-size:17px;height:100%}.cx input::-webkit-search-cancel-button{display:none}
+.cx button{height:52px;padding:0 8px;font-weight:700}
+#res{padding:6px 16px 32px}#res h3{font-size:15px;font-stretch:100%;letter-spacing:0;color:var(--fraco);margin:20px 0 4px}
+#res button{width:100%;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:9px 10px;margin-inline:-10px;width:calc(100% + 20px);border-radius:14px;line-height:1.3}
+#res button:hover,#res button.on{background:var(--suave)}#res b{font-weight:700;font-size:17px}#res small{display:block;font-size:14px;color:var(--fraco)}#res .m{font-weight:800;font-stretch:110%;white-space:nowrap}
+#res h2{font-size:28px;margin:14px 0 0}#res .s{font-size:14px;color:var(--fraco);text-align:right}
+#res .volta{display:flex;gap:8px;min-height:48px;font-weight:700;width:auto}#res .volta svg{width:14px;height:14px;transform:rotate(-90deg)}
+.ufs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#res .ufs button{margin:0;width:100%;background:var(--suave);display:block;padding:11px 14px;min-height:62px}#res .ufs button:hover{background:var(--linha)}#res .ufs b{font-size:16px}
+#res .nada{padding:22px 0 4px;font-size:17px}
+@media(min-width:800px){dialog{width:620px;height:min(680px,86vh);margin:9vh auto auto;border-radius:24px}}
+</style>
+<dialog id="busca" aria-label="Buscar pico"><div class="cx"><label><svg aria-hidden="true"><use href="#lupa"/></svg><input id="q" type="search" placeholder="Nome da praia ou cidade" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Nome da praia ou cidade" aria-controls="res"></label><button type="button" id="fecha">Fechar</button></div><div id="res"></div></dialog>
+
+<noscript><style>#carga{display:none!important}</style><p style="padding:24px">Ligue o JavaScript para ver a previsão.</p></noscript>
+<script>
+/* contorno do Brasil: Natural Earth, dominio publico */
+const BRASIL=[[-66.88,1.22],[-66.35,0.77],[-66.06,0.79],[-65.68,0.98],[-65.47,0.69],[-65.1,1.11],[-64.2,1.53],[-64.01,1.93],[-63.43,2.16],[-63.39,2.41],[-64.05,2.5],[-64.22,3.59],[-64.67,4.01],[-64.79,4.28],[-64.58,4.14],[-64.19,4.13],[-64.02,3.93],[-63.34,3.94],[-62.86,3.59],[-62.71,4.02],[-62.47,4.14],[-62.15,4.1],[-61.56,4.29],[-61.28,4.52],[-61.0,4.54],[-60.63,4.89],[-60.74,5.2],[-60.65,5.22],[-60.14,5.24],[-59.99,5.08],[-60.15,4.53],[-59.7,4.38],[-59.74,4.23],[-59.55,3.93],[-59.86,3.59],[-59.99,2.69],[-59.89,2.36],[-59.76,2.27],[-59.67,1.75],[-58.86,1.2],[-58.51,1.29],[-58.34,1.59],[-58.03,1.52],[-57.98,1.65],[-57.6,1.7],[-57.37,1.94],[-57.12,2.01],[-56.84,1.88],[-56.48,1.94],[-55.96,1.86],[-55.91,2.04],[-56.14,2.26],[-55.96,2.52],[-55.73,2.41],[-54.98,2.6],[-54.66,2.33],[-54.13,2.12],[-53.77,2.35],[-53.51,2.25],[-53.33,2.34],[-53.23,2.21],[-52.97,2.18],[-52.65,2.43],[-52.33,3.18],[-51.46,4.31],[-51.22,4.09],[-50.72,2.13],[-50.46,1.83],[-49.96,1.66],[-49.9,1.16],[-50.29,0.84],[-50.76,0.22],[-51.28,-0.08],[-51.98,-1.37],[-52.66,-1.55],[-51.95,-1.59],[-50.9,-0.94],[-50.69,-1.76],[-50.4,-2.01],[-50.0,-1.83],[-49.72,-1.93],[-49.32,-1.73],[-49.64,-2.66],[-49.46,-2.5],[-49.21,-1.92],[-48.99,-1.83],[-48.71,-1.49],[-48.46,-1.61],[-48.35,-1.48],[-48.47,-1.39],[-48.45,-1.15],[-48.12,-0.74],[-47.56,-0.67],[-47.42,-0.77],[-47.44,-0.65],[-47.27,-0.65],[-45.46,-1.36],[-45.33,-1.72],[-45.08,-1.47],[-44.72,-1.73],[-44.78,-1.8],[-44.65,-1.75],[-44.54,-2.05],[-44.76,-2.26],[-44.66,-2.37],[-44.44,-2.17],[-44.38,-2.37],[-44.59,-2.57],[-44.72,-3.2],[-44.44,-2.94],[-44.23,-2.47],[-44.11,-2.49],[-44.19,-2.81],[-43.93,-2.58],[-43.45,-2.5],[-43.38,-2.38],[-42.94,-2.46],[-42.25,-2.79],[-41.88,-2.75],[-41.48,-2.92],[-40.47,-2.8],[-39.97,-2.86],[-38.48,-3.72],[-38.05,-4.22],[-37.63,-4.59],[-37.3,-4.71],[-37.18,-4.91],[-36.59,-5.1],[-35.55,-5.13],[-35.39,-5.25],[-34.83,-7.02],[-34.84,-7.97],[-34.97,-8.41],[-35.16,-8.93],[-35.6,-9.54],[-35.89,-9.69],[-35.89,-9.85],[-36.4,-10.48],[-36.94,-10.82],[-37.32,-11.38],[-37.36,-11.25],[-37.69,-12.1],[-38.24,-12.84],[-38.5,-12.96],[-38.53,-12.76],[-38.69,-12.62],[-38.85,-12.79],[-38.76,-12.91],[-39.09,-13.59],[-38.99,-13.61],[-39.05,-14.04],[-38.94,-14.03],[-39.06,-14.65],[-38.88,-15.86],[-39.2,-17.18],[-39.16,-17.7],[-39.65,-18.25],[-39.78,-19.57],[-40.0,-19.74],[-40.39,-20.57],[-40.79,-20.91],[-40.96,-21.24],[-41.05,-21.5],[-41.0,-22.0],[-41.7,-22.31],[-41.98,-22.58],[-41.94,-22.79],[-42.04,-22.95],[-42.96,-22.97],[-43.16,-22.73],[-43.22,-22.99],[-43.9,-23.1],[-43.97,-23.06],[-43.68,-23.01],[-43.86,-22.91],[-44.64,-23.06],[-44.67,-23.21],[-44.57,-23.27],[-45.33,-23.6],[-45.46,-23.8],[-45.97,-23.79],[-46.87,-24.24],[-47.99,-25.04],[-47.93,-25.17],[-48.2,-25.42],[-48.18,-25.31],[-48.4,-25.27],[-48.48,-25.44],[-48.73,-25.37],[-48.69,-25.49],[-48.4,-25.6],[-48.67,-25.84],[-48.58,-25.94],[-48.62,-26.18],[-48.75,-26.27],[-48.56,-27.2],[-48.62,-28.08],[-48.8,-28.58],[-49.5,-29.08],[-50.75,-31.07],[-52.04,-32.12],[-52.06,-31.83],[-51.68,-31.78],[-51.27,-31.48],[-51.16,-31.12],[-50.98,-31.09],[-50.94,-30.9],[-50.69,-30.7],[-50.72,-30.43],[-50.58,-30.44],[-50.56,-30.25],[-51.03,-30.37],[-51.3,-30.04],[-51.16,-30.36],[-51.28,-30.75],[-51.36,-30.67],[-51.51,-31.11],[-51.97,-31.38],[-52.2,-31.89],[-52.13,-32.17],[-52.65,-33.14],[-53.37,-33.74],[-53.52,-33.68],[-53.51,-33.11],[-53.12,-32.74],[-53.6,-32.4],[-53.76,-32.06],[-54.22,-31.86],[-54.59,-31.49],[-55.17,-31.28],[-55.6,-30.85],[-56.0,-31.08],[-56.04,-30.78],[-56.83,-30.11],[-57.12,-30.15],[-57.21,-30.28],[-57.61,-30.19],[-56.77,-29.42],[-55.89,-28.37],[-55.69,-28.38],[-55.73,-28.2],[-55.1,-27.87],[-54.83,-27.55],[-54.33,-27.42],[-53.84,-27.12],[-53.67,-26.29],[-53.89,-25.67],[-54.15,-25.52],[-54.61,-25.58],[-54.24,-24.05],[-54.63,-23.81],[-55.08,-24.0],[-55.42,-23.95],[-55.62,-22.67],[-55.8,-22.35],[-56.25,-22.27],[-56.45,-22.08],[-56.63,-22.23],[-56.94,-22.27],[-57.96,-22.11],[-57.83,-21.0],[-58.16,-20.16],[-57.86,-19.98],[-58.13,-19.74],[-57.72,-19.04],[-57.78,-18.91],[-57.49,-18.22],[-57.83,-17.51],[-57.99,-17.51],[-58.39,-17.23],[-58.48,-16.7],[-58.34,-16.28],[-60.18,-16.27],[-60.24,-15.48],[-60.58,-15.1],[-60.27,-15.09],[-60.51,-13.79],[-61.08,-13.49],[-61.79,-13.53],[-62.12,-13.16],[-62.76,-13.0],[-63.07,-12.67],[-63.35,-12.68],[-63.69,-12.48],[-64.42,-12.44],[-64.51,-12.25],[-64.99,-11.98],[-65.39,-11.25],[-65.32,-11.02],[-65.45,-10.51],[-65.3,-10.15],[-65.4,-9.71],[-66.57,-9.9],[-67.42,-10.39],[-67.72,-10.68],[-68.07,-10.7],[-68.31,-10.97],[-68.62,-11.11],[-69.23,-10.96],[-69.96,-10.93],[-70.34,-11.07],[-70.53,-10.95],[-70.64,-11.01],[-70.64,-9.82],[-70.54,-9.44],[-71.24,-9.97],[-72.14,-10.01],[-72.38,-9.51],[-73.21,-9.41],[-72.97,-8.99],[-73.55,-8.35],[-73.78,-7.94],[-73.72,-7.78],[-74.0,-7.56],[-73.96,-7.38],[-73.72,-7.31],[-73.76,-6.91],[-73.14,-6.47],[-73.24,-6.1],[-72.98,-5.63],[-72.89,-5.12],[-71.84,-4.5],[-70.97,-4.35],[-70.8,-4.17],[-70.4,-4.15],[-70.24,-4.3],[-69.97,-4.3],[-69.4,-1.2],[-69.63,-0.51],[-70.07,-0.14],[-70.05,0.58],[-69.47,0.73],[-69.15,0.64],[-69.16,0.86],[-69.31,1.05],[-69.85,1.06],[-69.85,1.71],[-68.18,1.72],[-68.25,1.85],[-68.19,1.99],[-67.93,1.75],[-67.4,2.12],[-67.09,1.62],[-67.08,1.18],[-66.88,1.22]];
+</script>
+<script>
+(async () => {
+const puro = (s) => String(s).replace(/[<>&"]/g, '');
+let PREV, PRAIAS;
+try {
+  const pega = async (u) => { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+  [PREV, PRAIAS] = await Promise.all([pega('dados/previsao.json'), pega('praias.json')]);
+} catch (e) {
+  console.error(e);
+  document.querySelector('#carga p').innerHTML = 'Não deu para carregar a previsão agora.<br><button type="button">Tentar de novo</button>';
+  document.querySelector('#carga button').onclick = () => location.reload();
+  return;
+}
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const br = (n, d = 1) => n.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const kmh = (nos) => Math.round(nos * 1.852);
+const u = (id, c = '') => `<svg class="${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const ROSA = ['N', 'NNE', 'NE', 'ENE', 'L', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const POR = ['norte', 'norte nordeste', 'nordeste', 'leste nordeste', 'leste', 'leste sudeste', 'sudeste', 'sul sudeste', 'sul', 'sul sudoeste', 'sudoeste', 'oeste sudoeste', 'oeste', 'oeste noroeste', 'noroeste', 'norte noroeste'];
+const ri = (g) => Math.round(g / 22.5) % 16;
+const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/* ---------- dados e regras ---------- */
+const EST = {AP: 'Amapá', PA: 'Pará', MA: 'Maranhão', PI: 'Piauí', CE: 'Ceará', RN: 'Rio Grande do Norte', PB: 'Paraíba', PE: 'Pernambuco', AL: 'Alagoas', SE: 'Sergipe', BA: 'Bahia', ES: 'Espírito Santo', RJ: 'Rio de Janeiro', SP: 'São Paulo', PR: 'Paraná', SC: 'Santa Catarina', RS: 'Rio Grande do Sul'};
+const PONTO = PREV.pontos.map(([lat, lon, agua], i) => ({i, lat, lon, agua}));
+const P = PRAIAS.map((q) => ({id: q.id, n: puro(q.nome), mun: puro(q.cidade), uf: q.uf, est: EST[q.uf], lat: q.lat, lon: q.lon, frente: q.olha ?? 90, ab: q.abertura || '2'.repeat(18), pt: PREV.praias[q.id] ? PONTO[PREV.praias[q.id][0]] : null, km: PREV.praias[q.id]?.[1], al: puro(q.apelidos || '')})).filter((q) => q.est);
+const PICO = Object.fromEntries(P.map((p) => [p.id, p])), COM = P.filter((p) => p.pt);
+const acha = (id) => PICO[id] ? id : null;
+const dist = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180));
+/* a ondulacao entra na praia? 2 direto, 1 de lado, 0 quase nao entra (pela abertura da costa) */
+const entra = (p, dir) => { const v = (k) => +p.ab[(k + 18) % 18], k = Math.round(dir / 20) % 18; return v(k) === 2 ? 2 : v(k - 1) === 2 || v(k + 1) === 2 ? 1 : 0; };
+const DIAS = PREV.dias, MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const D = DIAS.map((iso, i) => { const [a, m, d] = iso.split('-').map(Number), t = new Date(a, m - 1, d); return {i, iso, d, m, w: SEM[t.getDay()], wl: SEMANA[t.getDay()], mes: MES[m - 1], t}; });
+const lerei = (p, v) => {
+  const [dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, nos, raj, wdir, hpa, eH, eT] = v;
+  const dif = Math.abs((((wdir - p.frente + 180) % 360) + 360) % 360 - 180);
+  const tipo = dif >= 120 ? 'terral' : dif > 60 ? 'lateral' : 'maral';
+  const pv = nos <= 5 ? 2 : tipo === 'terral' ? (nos <= 15 ? 2 : .5) : tipo === 'lateral' ? (nos <= 10 ? .5 : -.5) : (nos <= 10 ? -.5 : -2);
+  const en = entra(p, dir);
+  const nota = Math.round(10 * Math.max(0, Math.min(10, Math.min(6, 1.5 * Math.sqrt(H * H * T)) + Math.max(0, Math.min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10;
+  const parte = ((vH ?? 0) / H) ** 2;
+  const origem = T <= 7 || (T === 8 && parte >= .5) ? 'vento' : parte >= .5 ? 'misto' : 'swell';
+  return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
+};
+const L = {}; for (const p of COM) for (const v of PREV.leituras[p.pt.i]) { const r = lerei(p, v); L[p.id + r.dia + '_' + r.hora] = r; }
+/* leituras de hoje que ja passaram saem da conta */
+const le = (id, dia, hora) => L[id + dia + '_' + hora];
+const doDia = (id, dia) => { const rs = [le(id, dia, 9), le(id, dia, 15)].filter(Boolean); return dia === hoje && agora.getHours() >= 12 && rs[1] ? [rs[1]] : rs; };
+const melhor = (rs) => rs.reduce((a, r) => (r.nota > a.nota ? r : a)), maior = (rs) => rs.reduce((a, r) => (r.H > a.H ? r : a));
+const VER = ['Melhor esperar', 'Fraquinho', 'Dá pra surfar', 'Vale a queda'];
+const ORI = {swell: 'Swell', vento: 'Onda de vento', misto: 'Misto'}, COR = {swell: 'var(--azul)', vento: 'var(--laranja)', misto: 'url(#misto)'};
+const marca = (n) => `<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${n >= 1 ? 'M3 8.5 6.5 12 13 4.5' : 'M3.5 8h9'}"/></svg></i>`;
+const selo = (n, c = 'ver') => `<span class="${c} v${n}">${marca(n)}${VER[n]}</span>`;
+const corpo = (m) => m < .35 ? 'no tornozelo' : m < .7 ? 'no joelho' : m < 1.15 ? 'na cintura' : m < 1.45 ? 'no peito' : m < 1.75 ? 'na cabeça' : 'acima da cabeça';
+const forca = (k) => k <= 9 ? 'fraco' : k <= 19 ? 'leve' : k <= 30 ? 'moderado' : 'forte';
+const onda = (r) => { const h = Math.min(40, r.H * 19), y = 44; return `<svg class="o" viewBox="0 0 64 46" aria-hidden="true"><path fill="${COR[r.origem]}" style="fill:${COR[r.origem]}" d="M0 ${y}C17 ${y} 23 ${y - h * .5} 33 ${y - h}C${33 + h * .24} ${y - h * 1.02} ${35 + h * .5} ${y - h * .86} ${33 + h * .47} ${y - h * .56}C${33 + h * .34} ${y - h * .74} ${34 + h * .12} ${y - h * .5} ${34 + h * .18} ${y - h * .26}C${35 + h * .26} ${y - 1} ${38 + h * .5} ${y} 64 ${y}Z"/></svg>`; };
+const gira = (g) => `style="transform:rotate(${(g + 180) % 360}deg)"`;
+const setaV = (g) => `<svg ${gira(g)} aria-hidden="true"><use href="#seta"/></svg>`;
+
+/* ---------- hoje e memoria deste aparelho ---------- */
+const agora = new Date(), isoLocal = (t) => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+const hoje = DIAS.indexOf(isoLocal(agora)), passou = isoLocal(agora) > DIAS.at(-1);
+const ini = passou || hoje < 0 ? 0 : hoje;
+const rel = (i) => hoje < 0 ? null : i === hoje ? 'hoje' : i === hoje + 1 ? 'amanhã' : null;
+const vira = hoje >= 0 && agora.getHours() >= 18 && hoje + 1 < D.length;
+const nuvem = {ler(k) { try { return localStorage.getItem('cdp-' + k); } catch { return null; } }, por(k, v) { try { v == null ? localStorage.removeItem('cdp-' + k) : localStorage.setItem('cdp-' + k, v); } catch {} }};
+const st = {v: 'inicio', uf: 'BR', todas: false, id: null, dia: vira ? hoje + 1 : ini, hora: hoje >= 0 && !vira && agora.getHours() >= 12 ? 15 : 9, ordem: 'nota'};
+const guardado = (k) => acha(nuvem.ler(k) ?? '');
+const meu = () => guardado('meu') ?? guardado('ultimo');
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const nomeDia = (d) => (rel(d.i) ? cap(rel(d.i)) + ', ' : '') + (rel(d.i) ? d.wl : cap(d.wl)) + ', ' + d.d + ' de ' + d.mes;
+const onde = (p) => p.n + ', ' + p.mun + ' ' + p.uf;
+{ const u = guardado('meu') ?? guardado('ultimo'); if (u && PICO[u].pt) st.uf = PICO[u].uf; }
+
+$$('[data-legenda]').forEach((e) => { e.innerHTML = Object.keys(ORI).map((k) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${COR[k]}"/></svg>${ORI[k]}</span>`).join(''); });
+{ const g = new Date(PREV.gerado), hm = (t) => `${t.getDate()}/${t.getMonth() + 1} às ${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`, z = D.at(-1), velha = agora - g > 30 * 36e5;
+  $('#aviso').hidden = !velha; $('#aviso p').textContent = `Esta previsão é de ${hm(g)} e está atrasada. Confira de novo antes de ir.`;
+  $('#lido').textContent = `Previsão atualizada em ${hm(g)}. O site busca dados novos sozinho, quatro vezes por dia.`;
+  $('#ate').textContent = `${z.d} de ${z.mes}`; }
+
+/* ---------- inicio ---------- */
+const linha = (r, km) => `<li><button type="button" data-pico="${r.p.id}" data-dia="${r.dia}" data-hora="${r.hora}">${onda(r)}<span class="nm">${r.p.n} <small>${r.p.mun}, ${r.p.uf}</small></span><span class="m num">${br(r.H)} m</span><span class="q"><span>${r.hora}h: ${ORI[r.origem].toLowerCase()}, ${r.T}\u00a0s</span><span>${km != null ? 'A ' + km + '\u00a0km. ' : ''}Vento ${r.v}\u00a0km/h ${r.tipo}</span></span>${selo(r.nv, 'v ver')}</button></li>`;
+const semPrev = (p) => `<li><button type="button" class="sp" data-pico="${p.id}"><span class="nm">${p.n} <small>${p.mun}, ${p.uf}</small></span><span class="q">Ainda sem previsão</span></button></li>`;
+const ordena = (ps, dia, o) => ps.map((p) => (o === 'onda' ? maior : o === 'vento' ? (x) => x.reduce((a, r) => (r.v < a.v ? r : a)) : melhor)(doDia(p.id, dia))).sort((a, b) => (o === 'onda' ? b.H - a.H || b.nota - a.nota : o === 'vento' ? a.v - b.v || b.nota - a.nota : b.nota - a.nota || b.H - a.H) || b.en - a.en || a.p.km - b.p.km);
+const UFS = Object.keys(EST), conta = (uf, l) => l.filter((p) => p.uf === uf).length;
+$('#uf').innerHTML = `<option value="BR">Brasil todo</option>` + UFS.map((u) => `<option value="${u}">${EST[u]}${conta(u, COM) ? '' : ' (sem previsão ainda)'}</option>`).join('');
+$('#uf').addEventListener('change', (ev) => { st.uf = ev.target.value; st.todas = false; pintaInicio(); });
+$('#cont').textContent = `${COM.length} praias de surf em ${UFS.filter((u2) => conta(u2, COM)).length} estados.`;
+const pintaInicio = () => {
+  const fav = guardado('meu');
+  const at = [fav, 'es-ule', 'es-setiba', 'es-praia-do-morro', 'rj-itauna', 'sp-maresias', 'sc-joaquina'].filter((x, i, a) => PICO[x] && a.indexOf(x) === i).slice(0, 5);
+  $('#atalhos').innerHTML = at.map((i) => `<button type="button" data-pico="${i}">${i === fav ? u('estrela') : ''}${PICO[i].n}</button>`).join('');
+  $('#dias-inicio').innerHTML = D.slice(ini).map((d) => `<button type="button" class="chip" data-d="${d.i}" aria-pressed="${d.i === st.dia}">${rel(d.i) ? cap(rel(d.i)) : d.w + ' ' + d.d + '/' + d.m}</button>`).join('');
+  $$('#ordem button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.o === st.ordem)); $('#uf').value = st.uf;
+  const br1 = st.uf === 'BR', ps = br1 ? COM : COM.filter((p) => p.uf === st.uf), rs = ordena(ps, st.dia, st.ordem);
+  /* no Brasil todo, uma praia por ponto de previsao e ate tres por estado, para a lista nao virar uma cidade so */
+  const n = {}, ls = br1 ? rs.filter((r) => (n[r.p.pt.i] = (n[r.p.pt.i] ?? 0) + 1) <= 1 && (n[r.p.uf] = (n[r.p.uf] ?? 0) + 1) <= 3) : rs, lim = st.todas ? 99 : 10;
+  const faltam = br1 ? [] : P.filter((p) => p.uf === st.uf && !p.pt), vis = ls.slice(0, lim), sp = faltam.slice(0, Math.max(0, lim - vis.length)), resto = ls.length + faltam.length - vis.length - sp.length;
+  $('#lista').innerHTML = vis.map((r) => linha(r)).join('') + sp.map(semPrev).join('');
+  $('#rep').hidden = br1 || !ls.length; $('#mais').hidden = resto <= 0 || br1; $('#mais').textContent = `Ver mais ${resto} praias`;
+  pintaMapa(rs);
+};
+const pintaMapa = (rs) => {
+  const el = $('#mapa'), W = el.clientWidth; if (!W) return;
+  const dois = innerWidth >= 900, H = Math.max(dois ? $('#lista').parentNode.clientHeight + 64 : 680, 680);
+  const la1 = -36.6, k = .95, e = Math.min(H / 39.8, W / (23.2 * k)), la0 = 3.2 + (H / e - 39.8) / 2, lo0 = Math.min(-54.2, -28.2 - W / (e * k));
+  const X = (lo) => (lo - lo0) * e * k, Y = (la) => (la0 - la) * e;
+  const terra = 'M' + BRASIL.map(([a, b]) => X(a).toFixed(1) + ' ' + Y(b).toFixed(1)).join('L') + 'Z';
+  const top = {}; rs.forEach((r) => { top[r.p.uf] ??= r; });
+  const feito = new Map(ordena(COM, st.dia, st.ordem).map((r) => [r.p, r])); if (st.uf !== 'BR') { for (const r of feito.values()) top[r.p.uf] ??= r; }
+  const bons = Object.values(top).sort((x, y2) => y2.nota - x.nota).filter((r, i) => i < (dois ? 9 : 7) || r.p.uf === st.uf);
+  let ps = bons.map((r) => ({p: r.p, r, x: X(r.p.lon), y: Y(r.p.lat)})).sort((a, b) => a.y - b.y);
+  let y = -1, yi = -99; const alvo = [];
+  for (const q of ps) { const lg = q.p.n.length * 8 + 62; q.dentro = ['PA', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE'].includes(q.p.uf); if (!q.dentro && q.x + 12 + lg > W) { q.fora = 1; continue; } q.lg = lg; if (q.dentro) { q.ly = Math.max(q.x - lg < 8 ? q.y + 30 : q.y, yi + 34); q.dir = Math.max(8 + lg, q.x - 12 - Math.abs(q.ly - q.y) * .3); yi = q.ly; continue; } alvo.push(q); }
+  ps = ps.filter((q) => !q.fora);
+  const salto = 37; alvo.forEach((q) => { q.ly = Math.max(q.y, y + salto); y = q.ly; });
+  const sobra = y - (H - 24); if (sobra > 0) { let t = H - 24; for (const q of [...alvo].reverse()) { q.ly = Math.min(q.ly, t); t = q.ly - salto; } }
+  alvo.forEach((q) => { q.lx = Math.max(q.x + 12, Math.min(q.x + 26 + Math.abs(q.ly - q.y) * .35, W - 2 - q.lg)); });
+  const cor = (r) => r.nv === 3 ? '#ff7a2f' : r.nv === 2 ? '#fff' : '#8cc4dc';
+  el.style.height = H + 'px';
+  el.innerHTML = `<svg class="br" viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">
+<g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="22" stroke-linejoin="round"><path d="${terra}" stroke-width="84" stroke-opacity=".07"/><path d="${terra}" stroke-width="40" stroke-opacity=".1"/></g>
+<path d="${terra}" fill="#ffe3c2" stroke="#ff9a57" stroke-width="2" stroke-linejoin="round"/>
+${P.map((p) => { const r = feito.get(p); return `<circle cx="${X(p.lon).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="${r ? 3.4 : 2.2}" fill="${r ? cor(r) : '#a8764a'}" stroke="#04293d" stroke-width="${r ? .9 : 0}" ${st.uf !== 'BR' && p.uf !== st.uf ? 'opacity=".45"' : ''}/>`; }).join('')}
+${ps.map((q) => `${q.dentro ? (q.ly - q.y > 6 ? `<path d="M${q.x} ${q.y}L${Math.min(q.dir, q.x)} ${q.ly - 8}" stroke="#04293d" stroke-opacity=".5" stroke-width="1.5"/>` : '') : `<path d="M${q.x} ${q.y}L${q.lx - 2} ${q.ly}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`}<circle cx="${q.x}" cy="${q.y}" r="${7}" fill="${cor(q.r)}" stroke="#04293d" stroke-width="2.5"/>`).join('')}</svg>` +
+    ps.map((q) => `<button type="button" class="${q.dentro ? 't' : ''}" style="top:${q.ly}px;${q.dentro ? 'right:' + (W - q.dir) : 'left:' + q.lx}px" data-pico="${q.p.id}" data-dia="${q.r.dia}" data-hora="${q.r.hora}">${q.p.n} <b class="num">${br(q.r.H)} m</b></button>`).join('');
+};
+
+/* ---------- pico ---------- */
+const pintaPico = () => {
+  const p = PICO[st.id], r = le(st.id, st.dia, st.hora) ?? doDia(st.id, st.dia)[0], d = D[st.dia]; st.hora = r.hora;
+  $('#p-nome').textContent = p.n; $('#cidade').textContent = p.mun + ', ' + p.est; $('#quando').textContent = nomeDia(d);
+  $('#fav').setAttribute('aria-pressed', guardado('meu') === p.id);
+  $('#p-alt').innerHTML = br(r.H) + '<small>m</small>';
+  $('#p-selo').outerHTML = `<span class="selo v${r.nv}" id="p-selo">${marca(r.nv)}${VER[r.nv]}</span>`;
+  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo}, ${r.v} km/h.${r.en === 0 ? ' Esta praia fica abrigada dessa ondulação: deve chegar bem menor.' : r.en === 1 ? ' A ondulação entra de lado e deve chegar menor.' : ''}`;
+  $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
+  $('#desenho').setAttribute('aria-label', `Desenho em escala: onda de ${br(r.H)} metros, ${corpo(r.H)} de uma pessoa de 1,70 m`);
+  const rola = $('#faixa').scrollLeft, trocou = $('#faixa').dataset.p !== p.id, foco = document.activeElement?.closest?.('#faixa');
+  const G = [['Dá pra planejar', 0, 4], ['Tendência', 5, 9], ['Só indicação', 10, 99]].map(([t, a, b]) => [t, D.filter((q) => q.i >= ini && q.i - ini >= a && q.i - ini <= b)]).filter((g) => g[1].length);
+  $('#faixa').innerHTML = G.map(([t, ds]) => `<div class="gr"><p>${t}</p><div>${ds.map((q) => { const m = maior(doDia(p.id, q.i)); return `<button type="button" class="dia" data-d="${q.i}" aria-pressed="${q.i === st.dia}" aria-label="${nomeDia(q)}: ${br(m.H)} metros, ${ORI[m.origem]}, ${m.T} segundos, vento ${m.v} km/h"><span class="s">${rel(q.i) ?? q.w}</span><span class="n num">${q.d}</span>${onda(m)}<span class="a num">${br(m.H)} m</span><span class="p">${m.T} s</span><span class="k num">${setaV(m.wdir)}${m.v}</span><span class="u">km/h</span></button>`; }).join('')}</div></div>`).join('');
+  $('#faixa').dataset.p = p.id; $('#faixa').scrollLeft = rola;
+  const on = $('#faixa [aria-pressed=true]'), f = $('#faixa');
+  if (foco) on.focus({preventScroll: true});
+  const ox = on.offsetLeft - f.offsetLeft; if (trocou || ox < f.scrollLeft + 10 || ox + 80 > f.scrollLeft + f.clientWidth) f.scrollTo({left: ox - f.clientWidth / 2 + 38, behavior: trocou ? 'auto' : 'smooth'});
+
+  const seta = (g, cor, w, a, b) => `<path transform="rotate(${g})" d="M${-w} ${-a}H${w}V${-b - w * 2.6}H${w * 2.7}L0 ${-b}L${-w * 2.7} ${-b - w * 2.6}H${-w}Z" style="fill:${cor};stroke:var(--bg);stroke-width:2"/>`;
+  $('#bussola').setAttribute('aria-label', `A onda vem de ${POR[ri(r.dir)]} e o vento vem de ${POR[ri(r.wdir)]}`);
+  $('#bussola').innerHTML = `<circle r="72" fill="#7cc6de"/><g transform="rotate(${p.frente})"><path d="M-72 0A72 72 0 0 0 72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0Z" fill="#f3cf9e" stroke="#f3cf9e"/><path d="M72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0" fill="none" stroke="#fff" stroke-width="4"/></g>${[['N', 0, -81], ['S', 0, 92], ['L', 86, 5], ['O', -87, 5]].map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('')}${seta(r.dir, r.origem === 'misto' ? 'url(#misto)' : COR[r.origem], 7, 70, 6)}${seta(r.wdir, 'var(--ink)', 2.6, 70, 22)}`;
+  $('#vem').innerHTML = `<p><small><i style="background:${r.origem === 'misto' ? 'linear-gradient(135deg,var(--azul) 50%,var(--laranja) 50%)' : COR[r.origem]}"></i>Onda</small><b>${ROSA[ri(r.dir)]}</b><em>${POR[ri(r.dir)]}</em></p><p><small><i style="background:var(--ink)"></i>Vento</small><b>${ROSA[ri(r.wdir)]}</b><em>${POR[ri(r.wdir)]}</em></p>`;
+  const mx = Math.max(1.5, r.H), barra = (t, H, T, dir, c) => `<div class="barra"><p><b>${t}</b><span class="num">${H == null ? '' : br(H) + ' m, ' + T + ' s, ' + ROSA[ri(dir)]}</span></p><div><i style="width:${(H ?? 0) / mx * 100}%;background:${c}"></i></div></div>`;
+  const diz = r.vH == null ? (r.origem === 'vento' ? `O modelo não separou a vaga nesta hora. Com ${r.T} s de período, o mar é curto, com jeito de onda de vento.` : 'O modelo não separou vaga nesta hora: o mar é quase todo ondulação.') : r.origem === 'vento' ? `Mar curto, de ${r.T} s. Quem manda é o vento de perto.` : r.origem === 'misto' ? 'Tem swell chegando, com vaga do vento por cima.' : 'A ondulação de longe é quem manda.';
+  $('#parte').innerHTML = (r.sH == null ? '' : barra(r.vH == null && r.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', r.sH, r.sT, r.sDir, r.vH == null && r.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (r.vH == null ? '' : barra('Vaga do vento', r.vH, r.vT, r.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
+  const TV = {terral: 'Terral: sopra da terra e deixa a onda lisa.', maral: 'Maral: sopra do mar e mexe a onda.', lateral: 'Lateral: cruza a praia e mexe um pouco a onda.'};
+  $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}${r.v <= 9 ? ' Fraco assim, quase não atrapalha.' : ''}</p>`;
+  const ant = r.hora === 15 ? le(p.id, r.dia, 9) : le(p.id, r.dia - 1, 9), dp = ant ? r.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, r.dia, h)).find((q) => q?.eH != null);
+  $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${r.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (r.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - r.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
+  $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>');
+  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} ${r.hora === 9 ? 'de manhã' : 'à tarde'}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
+  const tops = D.filter((q) => q.i >= ini).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
+  $('#t3').textContent = 'Os melhores dias em ' + p.n;
+  $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Ainda é tendência.' : 'Ainda longe, só indicação.'}</span></button></li>`).join('');
+  const per = COM.filter((q) => q !== p).map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 8), KM = new Map(per.map((x) => [x.q, x.km]));
+  $('#o-tit').textContent = 'Perto de ' + p.n + ', ' + (rel(d.i) ?? d.wl);
+  $('#outros').innerHTML = ordena(per.map((x) => x.q), st.dia, 'nota').map((q) => linha(q, KM.get(q.p))).join('');
+  $('#de').textContent = `Onda de mar aberto, do ponto de previsão a ${p.km} km daqui.`;
+};
+const pintaVazio = () => {
+  const p = PICO[st.id], per = COM.map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 6);
+  $('#v-nome').textContent = p.n; $('#v-cid').textContent = p.mun + ', ' + p.est;
+  $('#v-tit').textContent = per[0].km > 100 ? 'Nenhuma perto ainda, só estas' : 'As mais perto com previsão';
+  $('#v-lista').innerHTML = per.map((x) => linha(melhor(doDia(x.q.id, st.dia)), x.km)).join('');
+};
+
+/* ---------- navegacao ---------- */
+const mostra = (topo) => {
+  const tem = st.v === 'pico' && PICO[st.id].pt;
+  $('#inicio').hidden = st.v !== 'inicio'; $('#pico').hidden = !tem; $('#vazio').hidden = st.v !== 'pico' || !!tem;
+  st.v !== 'pico' ? pintaInicio() : tem ? pintaPico() : pintaVazio();
+  $$('[data-ir]').forEach((b) => b.dataset.ir === (st.v === 'inicio' ? 'inicio' : st.id === meu() ? 'meu' : '') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (topo) scrollTo(0, 0); cenas();
+};
+const vai = (id, dia, hora) => { if (dia != null) st.dia = +dia; if (hora != null) st.hora = +hora; nuvem.por('ultimo', id); if (location.hash.slice(1) === id && st.v === 'pico') mostra(true); else { st.v = 'pico'; st.id = id; mostra(true); try { location.hash = id; } catch {} } };
+const rota = () => { const h = acha(location.hash.slice(1)); if (h) { if (st.v === 'pico' && st.id === h) return; st.v = 'pico'; st.id = h; nuvem.por('ultimo', h); mostra(true); } else if (st.v !== 'inicio' || !rota.ok) { st.v = 'inicio'; mostra(true); } rota.ok = 1; };
+addEventListener('hashchange', rota);
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button,a'); if (!b) return; const s = b.dataset;
+  if ('busca' in s) return abre();
+  if (s.pico) { if (dlg.open) dlg.close(); return vai(s.pico, s.dia, s.hora); }
+  if (s.ir) { if (s.ir === 'meu') meu() ? vai(meu()) : abre(); else { st.v = 'inicio'; mostra(true); try { location.hash = 'inicio'; } catch {} } return; }
+  if (s.d) { st.dia = +s.d; return mostra(false); }
+  if (s.h) { st.hora = +s.h; return mostra(false); }
+  if (s.o) { st.ordem = s.o; return pintaInicio(); }
+  if (s.rola) return $('#faixa').scrollBy({left: s.rola * $('#faixa').clientWidth * .8, behavior: 'smooth'});
+  if (b.id === 'mais') { st.todas = true; return pintaInicio(); }
+  if (s.uf) { q.value = ''; filtro = s.uf; return busca(); }
+  if (s.volta) { filtro = null; return busca(); }
+  if (b.id === 'fav') { nuvem.por('meu', guardado('meu') === st.id ? null : st.id); mostra(false); }
+});
+$('#faixa').addEventListener('keydown', (ev) => { const k = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (!k) return; const n = st.dia + k; if (n < ini || n >= D.length) return; ev.preventDefault(); st.dia = n; mostra(false); });
+
+/* ---------- busca ---------- */
+const dlg = $('#busca'), q = $('#q'), res = $('#res');
+const limpa = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const INDICE = P.map((p) => ({p, n: limpa(p.n), al: limpa(p.al), m: limpa(p.mun), c: limpa([p.n, p.al, p.mun, p.est, p.uf].join(' ')).split(' ')}));
+let filtro = null;
+const item = (p, diz) => { const r = p.pt && (le(p.id, st.dia, st.hora) ?? doDia(p.id, st.dia)[0]); return `<button type="button" data-pico="${p.id}"><span><b>${p.n}</b><small>${p.mun}, ${p.uf}${diz ? '. ' + diz : ''}</small></span>${r ? `<span class="m num">${br(r.H)} m</span>` : '<span class="s">sem previsão ainda</span>'}</button>`; };
+/* distancia de edicao curta, para quem erra uma ou duas letras */
+const erro = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let v = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const w = [i]; for (let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] !== b[j - 1])); v = w; } return v[b.length]; };
+const acharPraias = (t) => {
+  const ws = t.split(' ').filter((w) => !['de', 'da', 'do', 'das', 'dos'].includes(w)), ini2 = (txt) => (' ' + txt).includes(' ' + t);
+  const r = INDICE.map((o) => ({o, s: !ws.every((w) => o.c.some((x) => x.startsWith(w))) ? 99 : o.n === t || o.n === 'praia do ' + t || o.n === 'praia da ' + t ? 0 : o.n.startsWith(t) ? 1 : ini2(o.n) ? 2 : ini2(o.al) ? 3 : ini2(o.m) ? 4 : 5})).filter((x) => x.s < 99);
+  if (r.length) return {ls: r.sort((a, b) => a.s - b.s || (a.s < 4 ? !!b.o.p.pt - !!a.o.p.pt : 0)).map((x) => x.o.p)};
+  const k = t.replace(/^praia (d[aeo]s? )?/, ''), q2 = INDICE.map((o) => ({o, e: Math.min(erro(t, o.n), erro(k, o.n.replace(/^praia (d[aeo]s? )?/, '')), ...o.al.split(' ').map((x) => erro(k, x)))})).filter((x) => x.e <= (k.length > 6 ? 2 : 1)).sort((a, b) => a.e - b.e);
+  return {ls: q2.slice(0, 8).map((x) => x.o.p), quase: true};
+};
+const busca = () => {
+  const t = limpa(q.value); if (t) filtro = null;
+  if (filtro) {
+    const ps = P.filter((p) => p.uf === filtro), gs = [...new Set(ps.map((p) => p.mun))];
+    res.innerHTML = `<button type="button" class="volta" data-volta="1">${u('seta')}Todos os estados</button><h2>${EST[filtro]}</h2>` + gs.map((m) => `<h3>${m}</h3>` + ps.filter((p) => p.mun === m).map((p) => item(p)).join('')).join(''); return;
+  }
+  const ufs = `<h3>Praias por estado</h3><div class="ufs">${UFS.map((u2) => `<button type="button" data-uf="${u2}"><b>${EST[u2]}</b><small>${conta(u2, P)} ${conta(u2, P) === 1 ? 'praia' : 'praias'}</small></button>`).join('')}</div>`;
+  if (!t) { const id = guardado('meu') ?? guardado('ultimo'); res.innerHTML = (id ? `<h3>${guardado('meu') ? 'Seu pico' : 'Visto por último'}</h3>` + item(PICO[id]) : '') + ufs; return; }
+  const {ls, quase} = acharPraias(t);
+  if (ls.length) { res.innerHTML = (quase ? '<p class="nada"></p>' : '') + ls.slice(0, 60).map((p) => item(p)).join(''); if (quase) $('.nada').textContent = `Não achamos "${q.value.trim()}". Será que é uma destas?`; else $('button', res).classList.add('on'); }
+  else { res.innerHTML = '<p class="nada"></p>' + ufs; $('.nada').textContent = `Ainda não temos "${q.value.trim()}". Procure pelo estado:`; }
+};
+const abre = () => { q.value = ''; filtro = null; busca(); dlg.showModal(); dlg.scrollTop = 0; q.focus(); };
+q.addEventListener('input', () => { busca(); dlg.scrollTop = 0; });
+dlg.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { ev.preventDefault(); return dlg.close(); }
+  const bs = $$('button', res), i = bs.findIndex((b) => b.classList.contains('on'));
+  if (ev.key === 'Enter' && ev.target === q) { ev.preventDefault(); if (q.value.trim() && i >= 0) bs[i].click(); }
+  const k = {ArrowDown: 1, ArrowUp: -1}[ev.key]; if (!k || !bs.length) return; ev.preventDefault();
+  bs[i]?.classList.remove('on'); const n = bs[Math.max(0, Math.min(bs.length - 1, i + k))]; n.classList.add('on'); n.scrollIntoView({block: 'nearest'}); q.focus();
+});
+$('#fecha').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', (ev) => { if (ev.target === dlg) { const c = dlg.getBoundingClientRect(); if (ev.clientX < c.left || ev.clientX > c.right || ev.clientY < c.top || ev.clientY > c.bottom) dlg.close(); } });
+addEventListener('keydown', (ev) => { if (ev.key === '/' && !dlg.open && !/INPUT|TEXTAREA/.test(ev.target.tagName)) { ev.preventDefault(); abre(); } });
+
+/* ---------- o mar desenhado ---------- */
+const mistura = (a, b, t) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
+const d3n = (n, f) => Array.from({length: n}, (_, i) => f(i));
+const grad = (c, y0, y1, s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach(([o, k]) => g.addColorStop(o, k)); return g; };
+const CEU = {tarde: [[0, '#06618f'], [.66, '#0f739e'], [.83, '#4fabc0'], [.925, '#ffd9a3'], [1, '#ff9348']], manha: [[0, '#06618f'], [.66, '#0f78a6'], [.84, '#5bb9d3'], [.94, '#cfeaea'], [1, '#ffe9c4']]};
+/* contorno da onda quebrando: crista em X, altura H, base em B, costas de largura W */
+const contorno = (c, X, B, H, W, f = 1) => {
+  const T = B - H, p = X + H * .5 * f;
+  c.moveTo(X - W, B); c.bezierCurveTo(X - W * .5, B, X - W * .3, T + H * .04, X, T);
+  c.bezierCurveTo(X + H * .26, T - H * .02, p + H * .12, T + H * .16, p + H * .02, T + H * .5);
+  c.bezierCurveTo(p - H * .1, T + H * .27, X + H * .1, T + H * .25, X + H * .06, T + H * .6);
+  c.bezierCurveTo(X + H * .05, T + H * .9, X + H * .4, B, X + H * 1.05, B);
+};
+const rebenta = (c, X, B, H, W, t, o) => {
+  c.save(); c.beginPath(); contorno(c, X, B, H, W); c.lineTo(X + H * 1.05, B + 60); c.lineTo(X - W, B + 60); c.closePath();
+  c.fillStyle = grad(c, B - H, B + 20, [[0, o.claro], [.45, '#1c93bd'], [1, '#07527a']]); c.fill(); c.clip();
+  /* faixas de sombra acompanhando a parede */
+  [[.8, .16], [.6, .18], [.4, .2]].forEach(([k, a], i) => { const tx = X - H * .04 * (i + 1), ty = B - H * k, w2 = W * (.92 - i * .09); c.beginPath(); c.moveTo(tx - w2, B); c.bezierCurveTo(tx - w2 * .5, B, tx - w2 * .3, ty + H * .03, tx - H * .06, ty); c.bezierCurveTo(tx + H * .1, ty - H * .01, tx + H * .09, B - H * k * .42, tx + H * .2, B - H * k * .2); c.bezierCurveTo(tx + H * .28, B - H * .02, tx + H * .5, B, tx + H * .8, B + 2); c.lineTo(X + H, B + 60); c.lineTo(X - W, B + 60); c.closePath(); c.fillStyle = `rgba(4,60,94,${a})`; c.fill(); });
+  /* luz do sol batendo na crista */
+  c.beginPath(); c.moveTo(X - W * .34, B - H * .86); c.quadraticCurveTo(X - W * .1, B - H * .99, X + H * .12, B - H * .965); c.quadraticCurveTo(X - W * .08, B - H * .9, X - W * .34, B - H * .86); c.fillStyle = o.luz; c.fill();
+  /* agua subindo pela parede */
+  c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = Math.max(1.2, H * .011); c.lineCap = 'round';
+  [.9, .7, .5, .31].forEach((k, i) => { const w2 = W * (.96 - i * .09), tx = X - H * .03 * i, ty = B - H * k, v = H * (.13 + .02 * i); c.setLineDash([v, v * 2.1, v * .5, v * 1.6]); c.lineDashOffset = -t * H * .09 - i * 37; c.beginPath(); c.moveTo(tx - w2, B); c.bezierCurveTo(tx - w2 * .5, B, tx - w2 * .3, ty + H * .03, tx - H * .06, ty); c.stroke(); });
+  c.setLineDash([]); c.restore();
+  /* espuma do labio */
+  const T = B - H, p = X + H * .5; c.beginPath(); c.moveTo(X - H * .12, T + H * .012); c.bezierCurveTo(X + H * .22, T - H * .05, p + H * .16, T + H * .13, p + H * .02, T + H * .52); c.bezierCurveTo(p + H * .02, T + H * .3, X + H * .3, T + H * .07, X - H * .12, T + H * .012); c.fillStyle = '#fff'; c.fill();
+  const bola = (x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(.6, r), 0, 7); c.fill(); };
+  const puff = (pts) => { c.fillStyle = '#cfeaf3'; pts.forEach(([x, y, r]) => bola(x + r * .12, y + r * .3, r)); c.fillStyle = '#fff'; pts.forEach(([x, y, r]) => bola(x, y, r)); };
+  puff(d3n(15, (i) => { const q = i / 14, a = -.35 + q * 1.5; return [p + H * (-.02 + .1 * Math.cos(a * 1.25) - .05 * q + .018 * Math.sin(i * 2.4)), T + H * (.2 + q * .36) + Math.sin(t * 2 + i) * H * .006, H * (.022 + .028 * Math.sin(q * 3.1) + .008 * (i % 2))]; }));
+  for (let i = 0; i < 5; i++) { const f = (t * .9 + i * .21) % 1; c.globalAlpha = 1 - f; bola(p + H * (-.03 + .035 * (i % 3)), T + H * (.55 + f * .3), H * .016 * (1.2 - f * .5)); } c.globalAlpha = 1;
+  /* espuma no pe da onda */
+  puff(d3n(19, (i) => { const q = i / 18; return [p + H * (-.06 + q * .72), B - H * (.005 + .028 * Math.sin(q * 3.14)) + Math.sin(i * 2.1 + t * 1.6) * H * .008, H * (.016 + .05 * Math.sin(q * 3.14) ** .8 * (.75 + .25 * Math.sin(i * 1.9)))]; }));
+  c.fillStyle = '#fff';
+  /* gotas levadas pelo vento */
+  const n = Math.round(26 + o.vento * 1.4), dir = o.tipo === 'terral' ? -1 : o.tipo === 'maral' ? 1 : .35;
+  for (let i = 0; i < n; i++) { const f = (t * (.35 + (i % 5) * .05) + i * .618) % 1, s = (i * .377) % 1; c.globalAlpha = (1 - f) * .85; bola(X + H * (-.1 + s * .55) + dir * f * H * (.2 + o.vento * .012), T - Math.sin(f * 2.6) * H * .15 + (s > .5 ? H * .05 * s : 0), H * (.005 + .006 * ((i * .73) % 1)) * (1.5 - f)); }
+  c.globalAlpha = 1;
+};
+const sentado = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#04344f';
+  c.beginPath(); c.moveTo(-16, 1); c.quadraticCurveTo(4, -3, 27, -13); c.quadraticCurveTo(14, 3, -8, 5); c.closePath(); c.fill();
+  c.beginPath(); c.arc(1, -31, 4.7, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(-5, -23); c.quadraticCurveTo(0, -27, 5.5, -23); c.lineTo(12, -13.5); c.lineTo(9.5, -11.5); c.lineTo(4.6, -16); c.lineTo(5.5, -4); c.lineTo(11, -5); c.lineTo(12, 0); c.lineTo(-5.5, 1); c.closePath(); c.fill(); c.restore(); };
+const cena = (cv, t) => {
+  const c = cv.getContext('2d'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const casa = cv.dataset.cena === 'inicio', largo = w >= 800, r = casa ? null : le(st.id, st.dia, st.hora), tarde = casa || r.hora === 15;
+  const vento = casa ? 14 : r.v, tipo = casa ? 'terral' : r.tipo;
+  /* medidas */
+  const esc = Math.min(largo ? 124 : 92, h * (largo ? .185 : .132)), B = casa ? h * (largo ? .93 : .955) : h - (largo ? 64 : 92);
+  const H = casa ? Math.min(h * (largo ? .5 : .33), w * .5) : r.H * esc, hz = casa ? h * (largo ? .7 : .735) : B - esc * 1.22;
+  const X = casa ? w * (largo ? .6 : .4) : Math.min(w * (largo ? .6 : .47), largo ? 1e4 : w - 100 - r.H * esc * .8), W = casa ? H * 2.5 : esc * (1.1 + r.T * .24);
+  const ox = casa ? X + H * 1.02 : largo ? Math.min(w - 110, X + esc * 2.9) - esc * 1.15 : w * .6, sr = casa ? H * .36 : largo ? 58 : 40, oy = casa ? hz - sr * .12 : tarde ? hz - sr * .1 : hz - sr * 1.75;
+  /* ceu, sol, nuvens */
+  c.fillStyle = grad(c, 0, hz, CEU[tarde ? 'tarde' : 'manha']); c.fillRect(0, 0, w, hz + 2);
+  const g = c.createRadialGradient(ox, oy, sr * .8, ox, oy, sr * 2.6); [[0, .6], [.2, .36], [.45, .15], [.72, .04], [1, 0]].forEach(([q, a]) => g.addColorStop(q, `rgba(255,${tarde ? '214,158' : '246,220'},${a})`)); c.fillStyle = g; c.fillRect(0, 0, w, hz);
+  c.fillStyle = grad(c, oy - sr, oy + sr, tarde ? [[0, '#ffc46b'], [.55, '#ff7a2f'], [1, '#f2551a']] : [[0, '#fff3cf'], [1, '#ffc46b']]); c.beginPath(); c.arc(ox, oy, sr, 0, 7); c.fill();
+  const nuv = (x, y, l, a, k) => { c.fillStyle = k; c.globalAlpha = a; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * .2, y - l * .05, x + l * .34, y - l * .07, x + l * .5, y - l * .035); c.bezierCurveTo(x + l * .66, y - l * .06, x + l * .84, y - l * .02, x + l, y); c.bezierCurveTo(x + l * .7, y + l * .012, x + l * .3, y + l * .012, x, y); c.fill(); c.globalAlpha = 1; };
+  const av = (t * 3) % (w + 500), kn = tarde ? '#fff0da' : '#fff';
+  [[.1, .84, 190, .7], [.62, .77, 240, .55], [.36, .91, 150, .8], [.85, .68, 170, .35]].forEach(([x, y, l, a]) => nuv(((x * w + av + 250) % (w + 500)) - 250, hz * y, l, a, kn));
+  /* morros ao longe */
+  c.fillStyle = tarde ? '#3f8aa6' : '#5ba5be'; c.beginPath(); c.moveTo(-5, hz + 2); c.lineTo(-5, hz - 24); c.bezierCurveTo(w * .05, hz - 46, w * .09, hz - 34, w * .13, hz - 15); c.bezierCurveTo(w * .17, hz - 26, w * .22, hz - 20, w * .34, hz + 2); c.fill();
+  c.fillStyle = tarde ? '#26789a' : '#3f94b3'; c.beginPath(); c.moveTo(-5, hz + 2); c.lineTo(-5, hz - 9); c.bezierCurveTo(w * .05, hz - 20, w * .1, hz - 12, w * .2, hz + 2); c.fill();
+  /* mar ao fundo */
+  c.fillStyle = grad(c, hz, h, [[0, tarde ? '#58a7ba' : '#4fb2cc'], [.16, '#1c8cb5'], [1, '#05486d']]); c.fillRect(0, hz, w, h - hz);
+  for (let i = 0; i < 15; i++) { const y = hz + 3 + i * i * .38 + i * 2.2; if (y > B) break; const l = sr * (1.75 - i * .065) * (.72 + .28 * Math.sin(i * 2.3 + t * 1.3)); c.globalAlpha = .85 - i * .05; c.fillStyle = tarde ? (i % 3 ? '#ffa057' : '#ffd9a3') : '#fff3cf'; c.beginPath(); c.roundRect(ox - l / 2 + Math.sin(i * 1.7 + t * .8) * 5, y, l, 1.6 + i * .16, 2); c.fill(); } c.globalAlpha = 1;
+  const n = 5, per = casa ? 10 : r.T, am = casa ? 1.2 : .5 + r.H * .55;
+  for (let i = 1; i <= n; i++) { const k = i / (n + .4), y = hz + (B - hz) * k ** 1.35, lw = (24 + per * 13) * (.35 + k * .8), a = am * (1 + k * 4.5), cr = vento > 12 ? Math.min(2, vento / 20) * k : 0;
+    const cr2 = new Path2D(); for (let x = -8; x <= w + 8; x += 8) { const f = (x / lw - t * (.16 + k * .1) + i * .37) * 6.283; cr2.lineTo(x, y - a * (Math.sin(f) + .22 * Math.sin(2 * f + 1.57)) + (cr ? Math.sin(x * .21 + t * 5 + i) * cr : 0)); } const ch = new Path2D(cr2); ch.lineTo(w + 8, h); ch.lineTo(-8, h); ch.closePath(); c.globalAlpha = .55; c.fillStyle = mistura('#2f9dbf', '#065a86', k); c.fill(ch);
+    c.globalAlpha = .22; c.strokeStyle = tarde ? '#ffd9a3' : '#fff'; c.lineWidth = 1.2; c.stroke(cr2); c.globalAlpha = 1;
+    if (casa && i === 2) (largo ? [[.26, .82], [.5, 1]] : [[.35, .8], [.78, 1]]).forEach(([q, s]) => { const x = largo ? X + H * 1.02 + (w - X - H * 1.02) * q : X + H * .72 + (w - X - H * .72) * q * .86, f = (x / lw - t * (.16 + k * .1) + i * .37) * 6.283; sentado(c, x, y - a * Math.sin(f) + 2, (largo ? 1.15 : .8) * s); }); }
+  rebenta(c, X, B, H * (1 + .012 * Math.sin(t * 1.1)), W, t, {claro: tarde ? '#9bdcd6' : '#9be3ea', luz: tarde ? 'rgba(255,205,140,.85)' : 'rgba(255,255,255,.6)', vento, tipo});
+  /* agua da frente */
+  c.fillStyle = grad(c, B - 2, h, [[0, '#0b7fb0'], [1, '#053f5f']]); c.beginPath(); c.moveTo(0, h); c.lineTo(0, B); for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, B + 1.5 * Math.sin(x * .045 - t * 1.5) - .5); c.lineTo(w, h); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = ((i * 173 + t * 14) % (w + 80)) - 40, y = B + 13 + (i * 29) % Math.max(14, h - B - 18); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 9, y - 4, x + 20 + (i % 3) * 6, y); c.stroke(); }
+  if (casa) return;
+  /* areia, pessoa de 1,70 m e medida */
+  const px = largo ? Math.min(w - 110, X + esc * 2.9) : w - 60, P = 1.7 * esc, a0 = px - (largo ? 120 : 62);
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(a0 - 16 + Math.sin(t) * 5, h); c.bezierCurveTo(a0 + 2, B + 22, a0 + 22 + Math.sin(t) * 4, B + 3, px, B - 3); c.lineTo(w, B - 8); c.lineTo(w, h); c.fill();
+  c.fillStyle = grad(c, B - 8, h, tarde ? [[0, '#ffc88f'], [1, '#e89a5a']] : [[0, '#ffe3bd'], [1, '#edc08a']]); c.beginPath(); c.moveTo(a0, h); c.bezierCurveTo(a0 + 16, B + 24, a0 + 34, B + 7, px, B); c.lineTo(w, B - 4); c.lineTo(w, h); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(X + H * .2, B - r.H * esc); c.lineTo(px + esc * .42, B - r.H * esc); c.stroke(); c.setLineDash([]);
+  c.save(); c.translate(px, B); c.scale(P / 170, P / 170);
+  c.fillStyle = 'rgba(80,35,5,.25)'; c.beginPath(); c.ellipse(-26, 4, 52, 5, 0, 0, 7); c.fill();
+  /* prancha */
+  c.save(); c.translate(35, 0); c.rotate(.05); c.fillStyle = '#ff7a2f'; c.beginPath(); c.moveTo(0, -192); c.bezierCurveTo(21, -152, 21, -52, 7, 0); c.lineTo(-7, 0); c.bezierCurveTo(-21, -52, -21, -152, 0, -192); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-15.6, -124); c.lineTo(15.6, -124); c.lineTo(16.4, -104); c.lineTo(-16.4, -104); c.fill(); c.fillStyle = 'rgba(4,41,61,.28)'; c.fillRect(-.8, -188, 1.6, 186); c.restore();
+  /* corpo de costas, olhando o mar */
+  c.fillStyle = '#04293d'; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#04293d';
+  c.beginPath(); c.moveTo(-18, -139); c.quadraticCurveTo(0, -149, 18, -139); c.quadraticCurveTo(17, -112, 13, -86); c.lineTo(15, -4); c.lineTo(4.5, -4); c.lineTo(0, -70); c.lineTo(-5, -4); c.lineTo(-16, -4); c.lineTo(-13, -86); c.quadraticCurveTo(-17, -112, -18, -139); c.fill();
+  c.lineWidth = 9; c.beginPath(); c.moveTo(-15, -134); c.lineTo(-25, -108); c.lineTo(-13, -90); c.stroke(); c.beginPath(); c.moveTo(15, -134); c.lineTo(25, -110); c.lineTo(31, -90); c.stroke();
+  c.fillStyle = '#b86f43'; c.beginPath(); c.roundRect(-5, -152, 10, 13, 3); c.fill(); c.beginPath(); c.arc(0, -159, 10.5, 0, 7); c.fill(); c.fillStyle = '#3a1c0c'; c.beginPath(); c.arc(0, -160.5, 11, 2.6, 6.82); c.fill();
+  [[-10.5, -2], [10, -2]].forEach(([x, y]) => { c.fillStyle = '#b86f43'; c.beginPath(); c.ellipse(x, y, 8, 3.5, 0, 0, 7); c.fill(); });
+  c.restore();
+  /* vento passando por cima da onda */
+  const sentido = tipo === 'terral' ? -1 : 1, nv = Math.min(9, 2 + Math.round(vento / 5)), x0 = largo ? X - W * .6 : 0, lw2 = w - x0;
+  c.lineWidth = 2; c.lineCap = 'round';
+  for (let i = 0; i < nv; i++) { const l = 24 + vento * 1.6, f = (t * (.05 + vento * .006) + i * .618) % 1, x = x0 + (sentido > 0 ? f : 1 - f) * (lw2 + l) - l / 2, y = B - Math.max(H, P) * 1.02 - 14 - ((i * 37) % (largo ? 120 : 46)), a = Math.sin(f * 3.14); c.strokeStyle = `rgba(255,255,255,${.75 * a})`; c.beginPath(); c.moveTo(x - l / 2, y); c.bezierCurveTo(x - l * .2, y - 5, x + l * .15, y + 5, x + l / 2, y + (tipo === 'lateral' ? 7 : 0)); c.stroke(); }
+};
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+const parado = matchMedia('(prefers-reduced-motion: reduce)'); let visto = new Set(), ult = 0, rodando = 0;
+const passo = (ms) => { rodando = 0; if (ms - ult > 30) { ult = ms; for (const e of visto) cena(e, ms / 1000); } if (visto.size && !parado.matches && !document.hidden) rodando = requestAnimationFrame(passo); };
+const liga = () => { if (!rodando && visto.size && !parado.matches) rodando = requestAnimationFrame(passo); };
+const cenas = () => { $$('canvas').forEach((e) => { if (e.offsetParent || e.clientWidth) cena(e, performance.now() / 1000 + 3); }); liga(); };
+const olho = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? visto.add(e.target) : visto.delete(e.target)); liga(); });
+$$('canvas').forEach((e) => olho.observe(e)); document.addEventListener('visibilitychange', liga);
+const medida = new ResizeObserver(() => cenas()); $$('.hero').forEach((e) => medida.observe(e));
+
+
+rota(); $('#carga').remove();
+/* quem deixa a aba aberta recebe a previsao nova ao voltar */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - agora > 3 * 36e5) location.reload(); });
+let larg = innerWidth; new ResizeObserver(() => { if (innerWidth !== larg && st.v === 'inicio') { larg = innerWidth; pintaInicio(); } }).observe(document.body);
+})();
+</script>
+</body>
+</html>
