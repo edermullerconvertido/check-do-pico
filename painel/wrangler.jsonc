@@ -1,0 +1,11 @@
+// Painel e banco de cadastros do Check do Pico. A Cloudflare publica a cada mudanca nesta pasta.
+// As senhas (SENHA_PAINEL e CHAVE_VERT) ficam so na Cloudflare, em Settings > Variables and Secrets. Nunca escreva senha aqui.
+{
+  "name": "check-do-pico-painel",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern": "painel.checkdopico.com.br", "custom_domain": true}],
+  "d1_databases": [{"binding": "DB", "database_name": "check-do-pico", "database_id": "0d45121f-335d-4aa2-b064-e7839102ad5e"}]
+}
