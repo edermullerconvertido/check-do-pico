@@ -48,25 +48,29 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Olhando o mar...</p></div>
 <!-- CADASTRO: o site fica turvo e travado ate o formulario do Vert avisar que o envio deu certo (form_submit_success) -->
 <style>
+/* o cadastro fica no fluxo normal e quem rola e a propria pagina: no iPhone, caixa fixa com rolagem interna corta o formulario e se perde com o teclado */
 .porta{display:none}
-.trava,.trava body{overflow:hidden}
-.trava .porta{display:grid;position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;padding:22px 16px calc(28px + env(safe-area-inset-bottom,0px));align-content:safe center;justify-content:center;grid-template-columns:minmax(0,440px);gap:20px;color:#fff;color-scheme:light;background:linear-gradient(#06618f8c,#053f5fb8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);transition:opacity .35s}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.trava .porta{background:#053f5ff5}}
+.trava{background:#053f5f}
+.trava .topo{position:fixed;inset:0 0 auto}.trava .topo .lg{visibility:hidden}
+.trava main{position:fixed;inset:64px 0 0;overflow:hidden}
+.trava footer,.trava .aviso{display:none}
+.trava .porta{display:grid;position:relative;z-index:45;box-sizing:border-box;min-height:100vh;min-height:100svh;padding:10px 14px calc(20px + env(safe-area-inset-bottom,0px));align-content:start;justify-content:center;grid-template-columns:minmax(0,440px);grid-auto-rows:max-content;gap:10px;color:#fff;color-scheme:light;transition:opacity .35s}
+.trava .porta::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(#06618f8c,#053f5fb8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.trava .porta::before{background:#053f5ff5}}
 .porta.sai{opacity:0}
-.porta .lg svg{width:44px;height:38px}
-.porta h2 span{white-space:nowrap}.trava .topo .lg{visibility:hidden}
-.porta h2{font-size:clamp(30px,8vw,38px);margin:16px 0 10px;text-shadow:0 1px 14px #053f5f66}
-.porta p{font-size:17px;line-height:1.4;max-width:30em;text-shadow:0 1px 10px #053f5f80}
-.porta .ficha{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px #04293d66}
-.porta iframe{display:block;width:calc(100% + 2px)!important;max-width:none!important;margin:-1px;transition:height .25s}
+.porta .lg{font-size:16px;gap:7px}.porta .lg svg{width:30px;height:26px}
+.porta h2{font-size:clamp(20px,6.2vw,28px);margin:4px 0 0;text-shadow:0 1px 14px #053f5f66}
+.porta h2 .gd,.porta .gd{display:none}
+.porta p{font-size:16px;line-height:1.35;max-width:30em;margin-top:4px;text-shadow:0 1px 10px #053f5f80}.porta p:empty{display:none}
+.porta .ficha{background:#fff;border-radius:16px;overflow:clip;box-shadow:0 18px 50px #04293d66}
+.porta iframe{display:block;width:calc(100% + 2px)!important;max-width:none!important;margin:-1px}
 .porta .sem{margin-top:14px;min-height:48px;padding:0 22px;border-radius:24px;background:var(--sol);color:#04293d;font-weight:700}
-@media(min-width:900px){.trava .porta{grid-template-columns:minmax(0,460px) 440px;gap:64px;align-items:center}.porta h2 span{white-space:nowrap}.trava .topo .lg{visibility:hidden}
-.porta h2{font-size:56px;margin:26px 0 16px}.porta p{font-size:20px}}
+@media(min-width:900px){.trava .porta{grid-template-columns:minmax(0,460px) 440px;gap:64px;align-content:center;align-items:center;padding-block:28px}.porta .lg{font-size:20px;gap:9px}.porta .lg svg{width:44px;height:38px}.porta h2{font-size:56px;margin:26px 0 16px}.porta h2 span{white-space:nowrap}.porta h2 .pq{display:none}.porta h2 .gd{display:inline;white-space:normal}.porta p{font-size:20px;line-height:1.4;margin:0}.porta p .gd{display:inline}}
 </style>
 <div class="porta" id="porta" role="dialog" aria-modal="true" aria-labelledby="porta-t">
 <div aria-live="polite"><div class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</div>
-<h2 id="porta-t"><span>Cadastre-se</span> e veja se vai dar onda</h2>
-<p id="porta-p">Leva menos de um minuto e libera a previsão de 512 praias, dia a dia.</p>
+<h2 id="porta-t"><span>Cadastre-se</span> <span class="pq">e veja o mar</span><span class="gd">e veja se vai dar onda</span></h2>
+<p id="porta-p"><span class="gd">Leva menos de um minuto e libera a previsão de 512 praias, dia a dia.</span></p>
 <button class="sem" id="porta-sem" type="button" hidden>Entrar sem cadastro</button></div>
 <div class="ficha" id="porta-ficha"></div>
 </div>
@@ -96,7 +100,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   const tranca = () => { if (!feito) resto().forEach((e) => { e.inert = true; }); };
   const abre = (espera) => {
     if (feito) return; feito = true;
-    setTimeout(() => { porta.classList.add('sai'); setTimeout(() => { raiz.classList.remove('trava'); porta.remove(); resto().forEach((e) => { e.inert = false; }); dispatchEvent(new Event('cdp-abriu')); }, 350); }, espera);
+    setTimeout(() => { porta.classList.add('sai'); setTimeout(() => { raiz.classList.remove('trava'); porta.remove(); scrollTo(0, 0); resto().forEach((e) => { e.inert = false; }); dispatchEvent(new Event('cdp-abriu')); }, 350); }, espera);
   };
   addEventListener('message', (e) => {
     const f = document.getElementById('cf-' + FORM), d = e.data;
@@ -105,7 +109,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
     if (d.event === 'form_submit_success') {
       try { localStorage.setItem('cdp-cadastro', new Date().toISOString()); } catch {}
       (window.dataLayer = window.dataLayer || []).push({event: 'cadastro_concluido', formulario: FORM}); /* conversao para o Tag Manager */
-      $('porta-t').textContent = 'Cadastro feito. Bora ver o mar!'; $('porta-p').textContent = 'Abrindo a previsão...'; abre(1800);
+      $('porta-t').textContent = 'Cadastro feito. Bora ver o mar!'; $('porta-p').textContent = 'Abrindo a previsão...'; scrollTo(0, 0); abre(1500);
     }
   });
   $('porta-ficha').append($('porta-codigo').content.cloneNode(true));
@@ -734,7 +738,7 @@ const passo = (ms) => { rodando = 0; if (ms - ult > 30) { ult = ms; for (const e
 const liga = () => { if (!rodando && visto.size && !parado.matches) rodando = requestAnimationFrame(passo); };
 const cenas = () => { $$('canvas').forEach((e) => { if (e.offsetParent || e.clientWidth) cena(e, performance.now() / 1000 + 3); }); liga(); };
 const olho = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? visto.add(e.target) : visto.delete(e.target)); liga(); });
-$$('canvas').forEach((e) => olho.observe(e)); document.addEventListener('visibilitychange', liga); addEventListener('cdp-abriu', liga);
+$$('canvas').forEach((e) => olho.observe(e)); document.addEventListener('visibilitychange', liga); addEventListener('cdp-abriu', () => { liga(); if (st.v === 'inicio') pintaInicio(); });
 const medida = new ResizeObserver(() => cenas()); $$('.hero').forEach((e) => medida.observe(e));
 
 
