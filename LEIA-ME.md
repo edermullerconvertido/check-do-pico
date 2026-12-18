@@ -44,6 +44,13 @@ Abra `site/praias.json` no GitHub, clique no lápis, edite e salve. O site se at
 
 Para incluir uma praia, copie a linha da vizinha mais parecida e troque `id`, `nome`, `cidade`, `lat` e `lon`.
 
+## Cadastro e dias liberados
+
+- Quem se cadastra vê a previsão completa. O navegador guarda isso e não pede de novo.
+- Quem toca em **Não quero me cadastrar** vê 5 dias, contando hoje. A tela de cadastro volta na próxima visita.
+- Para mudar o número de dias, altere `DIAS_LIVRES` em `site/index.html` e troque o "5 dias" nos textos da tela de cadastro.
+- O limite vale para a tela do site. O arquivo `dados/previsao.json` continua público e completo.
+
 ## Domínio próprio
 
 Em **Settings > Pages > Custom domain**, escreva o domínio (exemplo: `www.seudominio.com.br`). No painel onde o domínio foi comprado, crie um registro **CNAME** com nome `www` apontando para `SEU-USUARIO.github.io`. Quando o GitHub liberar, marque **Enforce HTTPS** e rode a rotina uma vez, para a prévia do WhatsApp usar o endereço novo.
