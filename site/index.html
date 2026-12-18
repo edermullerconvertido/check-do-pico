@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>/* link de nova senha: guarda e tira do endereco antes de qualquer outro script ver */if(location.hash.startsWith('#senha=')){window.cdpLink=location.hash.slice(7);history.replaceState(null,'',location.pathname+location.search)}</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WF7D84RS');</script>
 <!-- End Google Tag Manager -->
@@ -33,7 +34,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>try{if(!localStorage.getItem('cdp-cadastro')&&!sessionStorage.getItem('cdp-pulou'))throw 0}catch(e){document.documentElement.classList.add('trava')}</script>
+<script>try{if(window.cdpLink||!localStorage.getItem('cdp-cadastro')&&!sessionStorage.getItem('cdp-pulou'))throw 0}catch(e){document.documentElement.classList.add('trava')}</script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WF7D84RS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -46,7 +47,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5h-5.5V14h-5v5.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 </defs></svg>
 <div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Olhando o mar...</p></div>
-<!-- CADASTRO: o site fica turvo e travado ate o formulario do Vert avisar que o envio deu certo (form_submit_success).
+<!-- CADASTRO E LOGIN: o site fica turvo ate a pessoa criar a conta ou entrar. As contas ficam no banco do painel (pasta painel).
      Quem toca em "Nao quero me cadastrar" entra, mas so ve os primeiros dias. O numero de dias fica em DIAS_LIVRES, la embaixo. -->
 <style>
 /* o cadastro fica no fluxo normal e quem rola e a propria pagina: no iPhone, caixa fixa com rolagem interna corta o formulario e se perde com o teclado */
@@ -63,8 +64,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .porta h2{font-size:clamp(20px,6.2vw,28px);margin:4px 0 0;text-shadow:0 1px 14px #053f5f66}
 .porta h2 .gd,.porta .gd{display:none}
 .porta p{font-size:16px;line-height:1.35;max-width:30em;margin-top:4px;text-shadow:0 1px 10px #053f5f80}.porta p:empty{display:none}
-.porta .ficha{background:#fff;border-radius:16px;overflow:clip;box-shadow:0 18px 50px #04293d66}
-.porta iframe{display:block;width:calc(100% + 2px)!important;max-width:none!important;margin:-1px}
+.porta form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:18px 18px 12px;background:#fff;color:#07293b;border-radius:16px;box-shadow:0 18px 50px #04293d66}.porta form>*{grid-column:1/-1}.porta form>.m{grid-column:auto}
+.porta label{display:grid;gap:4px;font-weight:600;font-size:15px}.porta label small{font-weight:500;color:#48697a}.porta input{height:46px;border:1px solid #b9d0da;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#07293b;width:100%}
+.porta form button{min-height:50px;border-radius:25px;text-align:center;font-weight:700;background:var(--sol);color:#04293d}.porta form [type=button]{background:none;color:#06618f;min-height:44px}.porta form [disabled]{opacity:.6}.porta form p{font-size:15px;margin:0;max-width:none;text-shadow:none;font-weight:600}.porta form .er{color:#a32d10}
 .porta .sem{width:100%;min-height:56px;margin-top:8px;padding:6px 12px;border-radius:16px;text-align:center;line-height:1.35;text-shadow:0 1px 10px #053f5f80}.porta .sem b{display:block;font-size:17px;text-decoration:underline;text-underline-offset:4px}.porta .sem small{font-size:15px}.porta .sem:hover{background:#ffffff1f}
 @media(min-width:900px){.trava .porta{grid-template-columns:minmax(0,460px) 440px;gap:64px;align-content:center;align-items:center;padding-block:28px}.porta .lg{font-size:20px;gap:9px}.porta .lg svg{width:44px;height:38px}.porta h2{font-size:56px;margin:26px 0 16px}.porta h2 span{white-space:nowrap}.porta h2 .pq{display:none}.porta h2 .gd{display:inline;white-space:normal}.porta p{font-size:20px;line-height:1.4;margin:0}.porta p .gd{display:inline}}
 </style>
@@ -72,51 +74,43 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div aria-live="polite"><div class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</div>
 <h2 id="porta-t"><span>Cadastre-se</span> <span class="pq">e veja o mar</span><span class="gd">e veja se vai dar onda</span></h2>
 <p id="porta-p"><span class="gd">Leva menos de um minuto e libera a previsão completa de 512 praias.</span></p></div>
-<div><div class="ficha" id="porta-ficha"></div>
+<div>
+<form id="f-novo"><label>Nome<input name="nome" autocomplete="name" required maxlength="120"></label><label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Crie uma senha <small>8 caracteres ou mais</small><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"></label><label class="m">WhatsApp<input name="telefone" type="tel" autocomplete="tel" maxlength="40"></label><label class="m">Pico que mais surfa<input name="pico" maxlength="120"></label><label class="m">Cidade<input name="cidade" autocomplete="address-level2" maxlength="80"></label><label class="m">Estado<input name="estado" autocomplete="address-level1" maxlength="40"></label><p class="er" role="alert"></p><button>Criar meu acesso</button><button type="button" data-tela="f-entra">Já tenho cadastro</button></form>
+<form id="f-entra" hidden><label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="160"></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required maxlength="100"></label><p class="er" role="alert"></p><button>Entrar</button><button type="button" data-tela="f-novo">Quero me cadastrar</button><p style="font-weight:500;text-align:center;padding-bottom:8px">Esqueceu a senha? Chame a gente no <a href="https://www.instagram.com/checkdopico/" target="_blank" rel="noopener">Instagram</a>.</p></form>
+<form id="f-nova" hidden><p id="de-quem"></p><label>Nova senha <small>8 caracteres ou mais</small><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"></label><p class="er" role="alert"></p><button>Salvar e entrar</button></form>
 <button class="sem" id="porta-sem" type="button"><b>Não quero me cadastrar</b><small>Ver só 5 dias de previsão</small></button></div>
 </div>
-<template id="porta-codigo">
-<iframe id="cf-cmxswk6ug000b53niaf6mmzk2" src="https://crmvert.com.br/forms/cmxswk6ug000b53niaf6mmzk2" title="Cadastro do Check do Pico"
-  style="border:0;width:100%;max-width:480px;height:600px"></iframe>
-<script>
-(function () {
-  var f = document.getElementById("cf-cmxswk6ug000b53niaf6mmzk2");
-  if (f && location.search) f.src = f.src + (f.src.indexOf("?") < 0 ? "?" : "&") + location.search.slice(1);
-  window.addEventListener("message", function (e) {
-    var d = e.data;
-    if (!f || e.source !== f.contentWindow || !d || d.formId !== "cmxswk6ug000b53niaf6mmzk2") return;
-    if (d.type === "convertido-form-height") f.style.height = d.height + "px";
-    if (d.type === "convertido-form-step" && f.getBoundingClientRect().top < 0) f.scrollIntoView({ behavior: "smooth" });
-    if (d.type === "convertido-form-open" && /^https?:\/\//.test(d.url)) location.href = d.url;
-  });
-})();
-</script>
-</template>
 <script>
 (() => {
   const raiz = document.documentElement; if (!raiz.classList.contains('trava')) return;
-  const $ = (id) => document.getElementById(id), porta = $('porta'), FORM = 'cmxswk6ug000b53niaf6mmzk2';
-  let vivo = false, feito = false;
+  const $ = (id) => document.getElementById(id), porta = $('porta'), API = 'https://painel.checkdopico.com.br/api/', link = window.cdpLink;
+  let feito = false;
   const resto = () => [...document.body.children].filter((e) => e !== porta && e.id !== 'carga' && !/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(e.tagName));
   const tranca = () => { if (!feito) resto().forEach((e) => { e.inert = true; }); };
   const abre = (espera) => {
     if (feito) return; feito = true;
     setTimeout(() => { porta.classList.add('sai'); setTimeout(() => { raiz.classList.remove('trava'); porta.remove(); scrollTo(0, 0); resto().forEach((e) => { e.inert = false; }); dispatchEvent(new Event('cdp-abriu')); }, 350); }, espera);
   };
-  addEventListener('message', (e) => {
-    const f = document.getElementById('cf-' + FORM), d = e.data;
-    if (!f || e.source !== f.contentWindow || e.origin !== 'https://crmvert.com.br' || !d || d.formId !== FORM) return;
-    vivo = true;
-    if (d.event === 'form_submit_success') {
-      window.cdpCadastro = true; $('porta-sem').hidden = true;
-      try { localStorage.setItem('cdp-cadastro', new Date().toISOString()); } catch {}
-      (window.dataLayer = window.dataLayer || []).push({event: 'cadastro_concluido', formulario: FORM}); /* conversao para o Tag Manager */
-      $('porta-t').textContent = 'Cadastro feito. Bora ver o mar!'; $('porta-p').textContent = 'Abrindo a previsão...'; scrollTo(0, 0); abre(1500);
-    }
-  });
-  $('porta-ficha').append($('porta-codigo').content.cloneNode(true));
-  /* se o formulario nao der sinal de vida, ninguem fica preso do lado de fora */
-  setTimeout(() => { if (!vivo && !feito) { $('porta-t').textContent = 'Pode entrar'; $('porta-p').textContent = 'O cadastro não abriu por aqui. Você vê 5 dias agora e se cadastra da próxima vez.'; $('porta-sem').firstChild.textContent = 'Entrar sem cadastro'; $('porta-ficha').hidden = true; } }, 25000);
+  const TIT = {'f-novo': 'Crie seu acesso e veja se vai dar onda', 'f-entra': 'Entre e veja o mar', 'f-nova': 'Crie sua nova senha'};
+  const tela = (id) => { for (const k in TIT) $(k).hidden = k !== id; if (id !== 'f-novo') { $('porta-t').textContent = TIT[id]; $('porta-p').textContent = id === 'f-entra' ? 'O mesmo login vale no celular e no computador.' : ''; } else { $('porta-t').textContent = TIT[id]; $('porta-p').textContent = ''; } scrollTo(0, 0); };
+  porta.querySelectorAll('[data-tela]').forEach((b) => { b.onclick = () => { const de = b.form.elements.email?.value; tela(b.dataset.tela); const c = $(b.dataset.tela).elements.email; if (de) c.value = de; c.focus(); }; });
+  /* a senha vira uma chave aqui no aparelho; ela mesma nunca sai daqui */
+  const limpa = (e) => e.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 160).toLowerCase();
+  const faz = async (email, senha) => { const te = new TextEncoder(), k = await crypto.subtle.importKey('raw', te.encode(senha.normalize('NFC')), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('checkdopico:' + limpa(email)), iterations: 600000}, k, 256))].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+  const pede = async (rota, d) => { let r; try { r = await fetch(API + rota, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(d)}); } catch { throw new Error('Sem conexão com o servidor. Tente de novo.'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.'); return j; };
+  const entra = (passe, novo) => {
+    window.cdpCadastro = true; try { localStorage.setItem('cdp-passe', passe); localStorage.setItem('cdp-cadastro', new Date().toISOString()); } catch {}
+    if (novo) (window.dataLayer = window.dataLayer || []).push({event: 'cadastro_concluido', formulario: 'site'}); /* conversao para o Tag Manager */
+    $('porta-t').textContent = novo ? 'Cadastro feito. Bora ver o mar!' : 'Bora ver o mar!'; $('porta-p').textContent = ''; $('porta-sem').hidden = true; scrollTo(0, 0); abre(novo ? 1200 : 300);
+  };
+  const liga = (id, faz2) => { const f = $(id); f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'), er = f.querySelector('.er'), t = b.textContent; er.textContent = ''; b.disabled = true; b.textContent = 'Só um instante...'; try { await faz2(Object.fromEntries(new FormData(f))); } catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = t; } }; };
+  liga('f-novo', async ({senha, ...d}) => entra((await pede('cadastrar', {...d, k: await faz(d.email, senha)})).passe, true));
+  liga('f-entra', async ({senha, email}) => entra((await pede('entrar', {email, k: await faz(email, senha)})).passe));
+  if (link) {
+    tela('f-nova'); let email = '';
+    pede('nova-senha', {link}).then((d) => { email = d.email; $('de-quem').textContent = 'Acesso de ' + email; }).catch((x) => { tela('f-entra'); $('f-entra').querySelector('.er').textContent = x.message; });
+    liga('f-nova', async ({senha}) => { if (!email) throw new Error('Espere um instante e tente de novo.'); entra((await pede('nova-senha', {link, k: await faz(email, senha)})).passe); });
+  }
   $('porta-sem').onclick = () => { try { sessionStorage.setItem('cdp-pulou', '1'); } catch {} abre(0); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', tranca) : tranca();
 })();
@@ -754,6 +748,8 @@ const medida = new ResizeObserver(() => cenas()); $$('.hero').forEach((e) => med
 
 
 rota(); $('#carga').remove();
+/* conta bloqueada, apagada ou com a senha trocada sai na proxima visita; sem internet, nada muda */
+if (nuvem.ler('passe') && !document.documentElement.classList.contains('trava')) fetch('https://painel.checkdopico.com.br/api/conferir', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({passe: nuvem.ler('passe')})}).then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.ok === false) { nuvem.por('passe', null); nuvem.por('cadastro', null); location.reload(); } }).catch(() => {});
 /* quem deixa a aba aberta recebe a previsao nova ao voltar */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - agora > 3 * 36e5) location.reload(); });
 let larg = innerWidth; new ResizeObserver(() => { if (innerWidth !== larg && st.v === 'inicio') { larg = innerWidth; pintaInicio(); } }).observe(document.body);
