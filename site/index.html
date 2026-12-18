@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>try{if(!localStorage.getItem('cdp-cadastro'))throw 0}catch(e){document.documentElement.classList.add('trava')}</script>
+<script>try{if(!localStorage.getItem('cdp-cadastro')&&!sessionStorage.getItem('cdp-pulou'))throw 0}catch(e){document.documentElement.classList.add('trava')}</script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WF7D84RS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -46,7 +46,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5h-5.5V14h-5v5.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 </defs></svg>
 <div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Olhando o mar...</p></div>
-<!-- CADASTRO: o site fica turvo e travado ate o formulario do Vert avisar que o envio deu certo (form_submit_success) -->
+<!-- CADASTRO: o site fica turvo e travado ate o formulario do Vert avisar que o envio deu certo (form_submit_success).
+     Quem toca em "Nao quero me cadastrar" entra, mas so ve os primeiros dias. O numero de dias fica em DIAS_LIVRES, la embaixo. -->
 <style>
 /* o cadastro fica no fluxo normal e quem rola e a propria pagina: no iPhone, caixa fixa com rolagem interna corta o formulario e se perde com o teclado */
 .porta{display:none}
@@ -64,15 +65,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .porta p{font-size:16px;line-height:1.35;max-width:30em;margin-top:4px;text-shadow:0 1px 10px #053f5f80}.porta p:empty{display:none}
 .porta .ficha{background:#fff;border-radius:16px;overflow:clip;box-shadow:0 18px 50px #04293d66}
 .porta iframe{display:block;width:calc(100% + 2px)!important;max-width:none!important;margin:-1px}
-.porta .sem{margin-top:14px;min-height:48px;padding:0 22px;border-radius:24px;background:var(--sol);color:#04293d;font-weight:700}
+.porta .sem{width:100%;min-height:56px;margin-top:8px;padding:6px 12px;border-radius:16px;text-align:center;line-height:1.35;text-shadow:0 1px 10px #053f5f80}.porta .sem b{display:block;font-size:17px;text-decoration:underline;text-underline-offset:4px}.porta .sem small{font-size:15px}.porta .sem:hover{background:#ffffff1f}
 @media(min-width:900px){.trava .porta{grid-template-columns:minmax(0,460px) 440px;gap:64px;align-content:center;align-items:center;padding-block:28px}.porta .lg{font-size:20px;gap:9px}.porta .lg svg{width:44px;height:38px}.porta h2{font-size:56px;margin:26px 0 16px}.porta h2 span{white-space:nowrap}.porta h2 .pq{display:none}.porta h2 .gd{display:inline;white-space:normal}.porta p{font-size:20px;line-height:1.4;margin:0}.porta p .gd{display:inline}}
 </style>
 <div class="porta" id="porta" role="dialog" aria-modal="true" aria-labelledby="porta-t">
 <div aria-live="polite"><div class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</div>
 <h2 id="porta-t"><span>Cadastre-se</span> <span class="pq">e veja o mar</span><span class="gd">e veja se vai dar onda</span></h2>
-<p id="porta-p"><span class="gd">Leva menos de um minuto e libera a previsão de 512 praias, dia a dia.</span></p>
-<button class="sem" id="porta-sem" type="button" hidden>Entrar sem cadastro</button></div>
-<div class="ficha" id="porta-ficha"></div>
+<p id="porta-p"><span class="gd">Leva menos de um minuto e libera a previsão completa de 512 praias.</span></p></div>
+<div><div class="ficha" id="porta-ficha"></div>
+<button class="sem" id="porta-sem" type="button"><b>Não quero me cadastrar</b><small>Ver só 5 dias de previsão</small></button></div>
 </div>
 <template id="porta-codigo">
 <iframe id="cf-cmxswk6ug000b53niaf6mmzk2" src="https://crmvert.com.br/forms/cmxswk6ug000b53niaf6mmzk2" title="Cadastro do Check do Pico"
@@ -105,8 +106,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   addEventListener('message', (e) => {
     const f = document.getElementById('cf-' + FORM), d = e.data;
     if (!f || e.source !== f.contentWindow || e.origin !== 'https://crmvert.com.br' || !d || d.formId !== FORM) return;
-    vivo = true; if (!feito) $('porta-sem').hidden = true;
+    vivo = true;
     if (d.event === 'form_submit_success') {
+      window.cdpCadastro = true; $('porta-sem').hidden = true;
       try { localStorage.setItem('cdp-cadastro', new Date().toISOString()); } catch {}
       (window.dataLayer = window.dataLayer || []).push({event: 'cadastro_concluido', formulario: FORM}); /* conversao para o Tag Manager */
       $('porta-t').textContent = 'Cadastro feito. Bora ver o mar!'; $('porta-p').textContent = 'Abrindo a previsão...'; scrollTo(0, 0); abre(1500);
@@ -114,8 +116,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   });
   $('porta-ficha').append($('porta-codigo').content.cloneNode(true));
   /* se o formulario nao der sinal de vida, ninguem fica preso do lado de fora */
-  setTimeout(() => { if (!vivo) { $('porta-t').textContent = 'Pode entrar'; $('porta-p').textContent = 'O cadastro não abriu por aqui. Da próxima vez a gente pede.'; $('porta-sem').hidden = false; $('porta-ficha').hidden = true; } }, 25000);
-  $('porta-sem').onclick = () => abre(0);
+  setTimeout(() => { if (!vivo && !feito) { $('porta-t').textContent = 'Pode entrar'; $('porta-p').textContent = 'O cadastro não abriu por aqui. Você vê 5 dias agora e se cadastra da próxima vez.'; $('porta-sem').firstChild.textContent = 'Entrar sem cadastro'; $('porta-ficha').hidden = true; } }, 25000);
+  $('porta-sem').onclick = () => { try { sessionStorage.setItem('cdp-pulou', '1'); } catch {} abre(0); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', tranca) : tranca();
 })();
 </script>
@@ -222,6 +224,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .ordem{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;color:var(--fraco)}
 .ordem button{height:44px;font-weight:600}.ordem [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--laranja)}
 .duas{display:grid;gap:0}
+.chip.libera{background:var(--sol);color:#04293d}
 .lista{list-style:none;margin:0;padding:0}
 .lista li+li{border-top:1px solid var(--linha)}
 .lista button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:2px 0;align-items:center;padding:13px 0;min-height:76px}
@@ -292,6 +295,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .dia[aria-pressed=true]{background:var(--mar);color:#fff;--azul:#7fd4ee;--laranja:#ff9a57}.dia[aria-pressed=true] :is(.s,.p,.u){color:#d5edf6}
 @media(min-width:1180px){.faixa{justify-content:space-between;gap:8px;margin-inline:0;padding-inline:0}.dia{width:65px}.gr>div{gap:2px}}
 @media(min-width:800px) and (max-width:1179px){.pass{display:flex;gap:8px}.pass button{width:44px;height:44px;border-radius:50%;background:var(--suave);display:grid;place-items:center}.pass svg{width:16px;height:16px}}
+.mais-dias{flex:none;width:218px;align-self:stretch;display:grid;align-content:center;gap:8px;padding:16px 18px;border-radius:18px;background:var(--suave);font-size:15px;line-height:1.35}
+.mais-dias b{font-size:21px;font-weight:800;font-stretch:112%;line-height:1.1}.mais-dias i{font-style:normal;font-weight:700;justify-self:start;margin-top:4px;padding:10px 16px;border-radius:22px;background:var(--sol);color:#04293d}.mais-dias:hover i{background:#ff9150}
+.faixa:has(.mais-dias){justify-content:flex-start;gap:22px}@media(min-width:800px){.mais-dias{width:290px}}
 </style>
 <section class="w tira"><div class="cab"><h2>Dia a dia</h2><div class="pass"><button type="button" data-rola="-1" aria-label="Dias anteriores"><svg style="transform:rotate(-90deg)"><use href="#seta"/></svg></button><button type="button" data-rola="1" aria-label="Próximos dias"><svg style="transform:rotate(90deg)"><use href="#seta"/></svg></button></div></div>
 <div class="faixa" id="faixa"></div><p class="leg" data-legenda></p><p class="nota" id="de" style="margin-top:10px"></p></section>
@@ -460,6 +466,8 @@ const ini = passou || hoje < 0 ? 0 : hoje;
 const rel = (i) => hoje < 0 ? null : i === hoje ? 'hoje' : i === hoje + 1 ? 'amanhã' : null;
 const vira = hoje >= 0 && agora.getHours() >= 18 && hoje + 1 < D.length;
 const nuvem = {ler(k) { try { return localStorage.getItem('cdp-' + k); } catch { return null; } }, por(k, v) { try { v == null ? localStorage.removeItem('cdp-' + k) : localStorage.setItem('cdp-' + k, v); } catch {} }};
+/* quem se cadastrou ve tudo; quem pulou o cadastro ve so os primeiros dias, contando hoje */
+const DIAS_LIVRES = 5, completo = () => !!(window.cdpCadastro || nuvem.ler('cadastro')), fim = () => completo() ? D.length : Math.min(D.length, ini + DIAS_LIVRES), presos = () => D.length - fim();
 const st = {v: 'inicio', uf: 'BR', todas: false, id: null, dia: vira ? hoje + 1 : ini, hora: hoje >= 0 && !vira && agora.getHours() >= 12 ? 15 : 9, ordem: 'nota'};
 const guardado = (k) => acha(nuvem.ler(k) ?? '');
 const meu = () => guardado('meu') ?? guardado('ultimo');
@@ -469,10 +477,11 @@ const onde = (p) => p.n + ', ' + p.mun + ' ' + p.uf;
 { const u = guardado('meu') ?? guardado('ultimo'); if (u && PICO[u].pt) st.uf = PICO[u].uf; }
 
 $$('[data-legenda]').forEach((e) => { e.innerHTML = Object.keys(ORI).map((k) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${COR[k]}"/></svg>${ORI[k]}</span>`).join(''); });
-{ const g = new Date(PREV.gerado), hm = (t) => `${t.getDate()}/${t.getMonth() + 1} às ${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`, z = D.at(-1), velha = agora - g > 30 * 36e5;
+{ const g = new Date(PREV.gerado), hm = (t) => `${t.getDate()}/${t.getMonth() + 1} às ${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`, velha = agora - g > 30 * 36e5;
   $('#aviso').hidden = !velha; $('#aviso p').textContent = `Esta previsão é de ${hm(g)} e está atrasada. Confira de novo antes de ir.`;
   $('#lido').textContent = `Previsão atualizada em ${hm(g)}. O site busca dados novos sozinho, quatro vezes por dia.`;
-  $('#ate').textContent = `${z.d} de ${z.mes}`; }
+}
+const pintaAte = () => { const z = D[fim() - 1]; $('#ate').textContent = `${z.d} de ${z.mes}`; };
 
 /* ---------- inicio ---------- */
 const linha = (r, km) => `<li><button type="button" data-pico="${r.p.id}" data-dia="${r.dia}" data-hora="${r.hora}">${onda(r)}<span class="nm">${r.p.n} <small>${r.p.mun}, ${r.p.uf}</small></span><span class="m num">${br(r.H)} m</span><span class="q"><span>${r.hora}h: ${ORI[r.origem].toLowerCase()}, ${r.T}\u00a0s</span><span>${km != null ? 'A ' + km + '\u00a0km. ' : ''}Vento ${r.v}\u00a0km/h ${r.tipo}</span></span>${selo(r.nv, 'v ver')}</button></li>`;
@@ -483,10 +492,11 @@ $('#uf').innerHTML = `<option value="BR">Brasil todo</option>` + UFS.map((u) => 
 $('#uf').addEventListener('change', (ev) => { st.uf = ev.target.value; st.todas = false; pintaInicio(); });
 $('#cont').textContent = `${COM.length} praias de surf em ${UFS.filter((u2) => conta(u2, COM)).length} estados.`;
 const pintaInicio = () => {
+  pintaAte();
   const fav = guardado('meu');
   const at = [fav, 'es-ule', 'es-setiba', 'es-praia-do-morro', 'rj-itauna', 'sp-maresias', 'sc-joaquina'].filter((x, i, a) => PICO[x] && a.indexOf(x) === i).slice(0, 5);
   $('#atalhos').innerHTML = at.map((i) => `<button type="button" data-pico="${i}">${i === fav ? u('estrela') : ''}${PICO[i].n}</button>`).join('');
-  $('#dias-inicio').innerHTML = D.slice(ini).map((d) => `<button type="button" class="chip" data-d="${d.i}" aria-pressed="${d.i === st.dia}">${rel(d.i) ? cap(rel(d.i)) : d.w + ' ' + d.d + '/' + d.m}</button>`).join('');
+  $('#dias-inicio').innerHTML = D.slice(ini, fim()).map((d) => `<button type="button" class="chip" data-d="${d.i}" aria-pressed="${d.i === st.dia}">${rel(d.i) ? cap(rel(d.i)) : d.w + ' ' + d.d + '/' + d.m}</button>`).join('') + (presos() ? `<button type="button" class="chip libera" data-libera>Cadastre-se e veja mais ${presos()} dias</button>` : '');
   $$('#ordem button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.o === st.ordem)); $('#uf').value = st.uf;
   const br1 = st.uf === 'BR', ps = br1 ? COM : COM.filter((p) => p.uf === st.uf), rs = ordena(ps, st.dia, st.ordem);
   /* no Brasil todo, uma praia por ponto de previsao e ate tres por estado, para a lista nao virar uma cidade so */
@@ -533,8 +543,8 @@ const pintaPico = () => {
   $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
   $('#desenho').setAttribute('aria-label', `Desenho em escala: onda de ${br(r.H)} metros, ${corpo(r.H)} de uma pessoa de 1,70 m`);
   const rola = $('#faixa').scrollLeft, trocou = $('#faixa').dataset.p !== p.id, foco = document.activeElement?.closest?.('#faixa');
-  const G = [['Dá pra planejar', 0, 4], ['Tendência', 5, 9], ['Só indicação', 10, 99]].map(([t, a, b]) => [t, D.filter((q) => q.i >= ini && q.i - ini >= a && q.i - ini <= b)]).filter((g) => g[1].length);
-  $('#faixa').innerHTML = G.map(([t, ds]) => `<div class="gr"><p>${t}</p><div>${ds.map((q) => { const m = maior(doDia(p.id, q.i)); return `<button type="button" class="dia" data-d="${q.i}" aria-pressed="${q.i === st.dia}" aria-label="${nomeDia(q)}: ${br(m.H)} metros, ${ORI[m.origem]}, ${m.T} segundos, vento ${m.v} km/h"><span class="s">${rel(q.i) ?? q.w}</span><span class="n num">${q.d}</span>${onda(m)}<span class="a num">${br(m.H)} m</span><span class="p">${m.T} s</span><span class="k num">${setaV(m.wdir)}${m.v}</span><span class="u">km/h</span></button>`; }).join('')}</div></div>`).join('');
+  const G = [['Dá pra planejar', 0, 4], ['Tendência', 5, 9], ['Só indicação', 10, 99]].map(([t, a, b]) => [t, D.filter((q) => q.i >= ini && q.i < fim() && q.i - ini >= a && q.i - ini <= b)]).filter((g) => g[1].length);
+  $('#faixa').innerHTML = G.map(([t, ds]) => `<div class="gr"><p>${t}</p><div>${ds.map((q) => { const m = maior(doDia(p.id, q.i)); return `<button type="button" class="dia" data-d="${q.i}" aria-pressed="${q.i === st.dia}" aria-label="${nomeDia(q)}: ${br(m.H)} metros, ${ORI[m.origem]}, ${m.T} segundos, vento ${m.v} km/h"><span class="s">${rel(q.i) ?? q.w}</span><span class="n num">${q.d}</span>${onda(m)}<span class="a num">${br(m.H)} m</span><span class="p">${m.T} s</span><span class="k num">${setaV(m.wdir)}${m.v}</span><span class="u">km/h</span></button>`; }).join('')}</div></div>`).join('') + (presos() ? `<button type="button" class="mais-dias" data-libera><b>Mais ${presos()} dias</b><span>Cadastre-se e veja a previsão completa, até ${D.at(-1).d}/${D.at(-1).m}.</span><i>Quero me cadastrar</i></button>` : '');
   $('#faixa').dataset.p = p.id; $('#faixa').scrollLeft = rola;
   const on = $('#faixa [aria-pressed=true]'), f = $('#faixa');
   if (foco) on.focus({preventScroll: true});
@@ -553,7 +563,7 @@ const pintaPico = () => {
   $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${r.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (r.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - r.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
   $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>');
   $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} ${r.hora === 9 ? 'de manhã' : 'à tarde'}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
-  const tops = D.filter((q) => q.i >= ini).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
+  const tops = D.filter((q) => q.i >= ini && q.i < fim()).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
   $('#t3').textContent = 'Os melhores dias em ' + p.n;
   $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Ainda é tendência.' : 'Ainda longe, só indicação.'}</span></button></li>`).join('');
   const per = COM.filter((q) => q !== p).map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 8), KM = new Map(per.map((x) => [x.q, x.km]));
@@ -581,6 +591,7 @@ const rota = () => { const h = acha(location.hash.slice(1)); if (h) { if (st.v =
 addEventListener('hashchange', rota);
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button,a'); if (!b) return; const s = b.dataset;
+  if ('libera' in s) { try { sessionStorage.removeItem('cdp-pulou'); } catch {} return location.reload(); } /* volta para a tela de cadastro, na mesma praia */
   if ('busca' in s) return abre();
   if (s.pico) { if (dlg.open) dlg.close(); return vai(s.pico, s.dia, s.hora); }
   if (s.ir) { if (s.ir === 'meu') meu() ? vai(meu()) : abre(); else { st.v = 'inicio'; mostra(true); try { location.hash = 'inicio'; } catch {} } return; }
@@ -593,7 +604,7 @@ document.addEventListener('click', (ev) => {
   if (s.volta) { filtro = null; return busca(); }
   if (b.id === 'fav') { nuvem.por('meu', guardado('meu') === st.id ? null : st.id); mostra(false); }
 });
-$('#faixa').addEventListener('keydown', (ev) => { const k = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (!k) return; const n = st.dia + k; if (n < ini || n >= D.length) return; ev.preventDefault(); st.dia = n; mostra(false); });
+$('#faixa').addEventListener('keydown', (ev) => { const k = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (!k) return; const n = st.dia + k; if (n < ini || n >= fim()) return; ev.preventDefault(); st.dia = n; mostra(false); });
 
 /* ---------- busca ---------- */
 const dlg = $('#busca'), q = $('#q'), res = $('#res');
@@ -738,7 +749,7 @@ const passo = (ms) => { rodando = 0; if (ms - ult > 30) { ult = ms; for (const e
 const liga = () => { if (!rodando && visto.size && !parado.matches) rodando = requestAnimationFrame(passo); };
 const cenas = () => { $$('canvas').forEach((e) => { if (e.offsetParent || e.clientWidth) cena(e, performance.now() / 1000 + 3); }); liga(); };
 const olho = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? visto.add(e.target) : visto.delete(e.target)); liga(); });
-$$('canvas').forEach((e) => olho.observe(e)); document.addEventListener('visibilitychange', liga); addEventListener('cdp-abriu', () => { liga(); if (st.v === 'inicio') pintaInicio(); });
+$$('canvas').forEach((e) => olho.observe(e)); document.addEventListener('visibilitychange', liga); addEventListener('cdp-abriu', () => { liga(); mostra(false); });
 const medida = new ResizeObserver(() => cenas()); $$('.hero').forEach((e) => medida.observe(e));
 
 
