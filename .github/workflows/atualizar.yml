@@ -1,0 +1,61 @@
+name: Atualizar previsão e publicar
+
+on:
+  schedule:
+    # 2h37, 8h37, 14h37 e 20h37 de Brasília, pouco depois de cada rodada da NOAA
+    - cron: '37 5,11,17,23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Instalar o leitor de dados
+        run: pip install -r requirements.txt
+
+      - name: Buscar a previsão da NOAA
+        run: python atualizar.py
+
+      - uses: actions/configure-pages@v6
+        id: pages
+
+      - name: Pôr o endereço do site na prévia do WhatsApp
+        run: sed -i "s#__URL__#${{ steps.pages.outputs.base_url }}#g" site/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Colocar no ar
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      # O GitHub pausa rotinas de repositório público parado há 60 dias. Isto evita a pausa.
+      - name: Manter a rotina ligada
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/atualizar.yml/enable"
