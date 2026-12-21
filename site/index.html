@@ -681,14 +681,16 @@ const pintaHoras = () => {
   for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tE = Math.max(tE, energia(x[2], x[4])); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
   const pE = 10 ** Math.floor(Math.log10(tE) - 1); tE = Math.ceil(tE / pE) * pE; tV = Math.ceil(tV / 10) * 10;
   const r = rs.find((x) => x.hora === st.hora) ?? rs[0], alvo = (x) => x.hora === r.hora, alt = (v, t) => Math.max(2, Math.min(100, v / t * 100));
+  /* barra da onda pela raiz da energia: a energia vai com o quadrado da altura e do periodo, e numa escala reta o dia fraco sumiria. O eixo marca o valor de cada altura. */
+  const altE = (j) => Math.max(2, Math.min(100, Math.sqrt(j / tE) * 100));
   const ag = st.dia === hoje ? (agora.getHours() + agora.getMinutes() / 60 - rs[0].hora) / (PREV.passo * rs.length) * 100 + 50 / rs.length : -1;
   const linha = ag >= 0 && ag <= 100 ? `<i class="gnow" style="left:${ag.toFixed(1)}%"><b>agora</b></i>` : '';
   const col = (x, meio, rot) => `<button type="button" class="gcol${claro(x.hora) ? '' : ' gnoite'}" data-hh="${x.hora}" aria-pressed="${alvo(x)}" aria-label="${rot}">${meio}<span class="ghr num">${x.hora}h</span></button>`;
-  $('#hh-onda').innerHTML = rs.map((x) => col(x, `<span class="gba"><i style="height:${alt(x.j, tE)}%;background:${FUNDO[x.origem]}"></i></span>${setaV(x.dir)}`,
+  $('#hh-onda').innerHTML = rs.map((x) => col(x, `<span class="gba"><i style="height:${altE(x.j)}%;background:${FUNDO[x.origem]}"></i></span>${setaV(x.dir)}`,
     `${x.hora}h: ${br(x.j, 0)} joules, onda de ${br(x.H)} metros, ${x.T} segundos, ${ORI[x.origem].toLowerCase()} de ${POR[ri(x.dir)]}`)).join('') + linha;
   $('#hh-vento').innerHTML = rs.map((x) => col(x, `<span class="gba">${x.raj == null ? '' : `<i class="graj" style="height:${alt(x.raj, tV)}%"></i>`}<i style="height:${alt(x.v, tV)}%;background:var(--laranja)"></i></span>${setaV(x.wdir)}`,
     `${x.hora}h: vento de ${x.v} km/h${x.raj == null ? '' : ', rajada de ' + x.raj + ' km/h'}, ${x.tipo}, de ${POR[ri(x.wdir)]}`)).join('') + linha;
-  $('#hh-e1').innerHTML = [curto(tE), curto(tE / 2), '0'].map((t) => `<span class="num">${t}</span>`).join('');
+  $('#hh-e1').innerHTML = [curto(tE), curto(tE / 4), '0'].map((t) => `<span class="num">${t}</span>`).join('');
   $('#hh-e2').innerHTML = [tV, tV / 2, 0].map((t) => `<span class="num">${t}</span>`).join('');
   $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span class="num">${br(r.j, 0)} J</span><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
   $('#hh-t2').innerHTML = `<b class="num">${r.v}<u> km/h</u></b>${r.raj == null ? '' : `<span class="num">rajada ${r.raj}</span>`}<em>${ROSA[ri(r.wdir)]}</em><span>${r.tipo}, ${r.hora}h</span>`;
