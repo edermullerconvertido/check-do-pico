@@ -20,7 +20,7 @@
 <style>
 /* Check do Pico. Mar: azul oceano. Sol: laranja de fim de tarde. Archivo, larga nos titulos. */
 :root{color-scheme:light dark;--mar:#06618f;--mar2:#0b7fb0;--fundo:#053f5f;--sol:#ff7a2f;--areia:#ffe3c2;
---bg:light-dark(#fff,#042c42);--ink:light-dark(#07293b,#eef8fb);--fraco:light-dark(#48697a,#a3c4d2);--linha:light-dark(#d3e3ea,#17506c);--suave:light-dark(#e7f4f9,#083a55);--azul:light-dark(#0b7fb0,#3fb6dd);--laranja:light-dark(#f26a1b,#ff8c47);--acao:light-dark(#06618f,#eef8fb);--acaoink:light-dark(#fff,#04293d)}
+--bg:light-dark(#fff,#042c42);--ink:light-dark(#07293b,#eef8fb);--fraco:light-dark(#48697a,#a3c4d2);--linha:light-dark(#d3e3ea,#17506c);--suave:light-dark(#e7f4f9,#083a55);--azul:light-dark(#0b7fb0,#3fb6dd);--laranja:light-dark(#f26a1b,#ff8c47);--acao:light-dark(#06618f,#eef8fb);--acaoink:light-dark(#fff,#04293d);--graj:light-dark(#f9ad7e,#b26a3c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
@@ -297,6 +297,50 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div class="faixa" id="faixa"></div><p class="leg" data-legenda></p><p class="nota" id="de" style="margin-top:10px"></p></section>
 
 <style>
+/* HORA A HORA: o dia aberto em barras, de 3 em 3 horas, com a direcao embaixo de cada barra */
+.hh{padding-top:clamp(26px,3.6vw,42px)}
+.hh .cab{display:flex;align-items:baseline;justify-content:space-between;gap:4px 20px;flex-wrap:wrap}
+.hh .gluz{display:flex;gap:16px;font-size:15px;color:var(--fraco);white-space:nowrap}
+.hh .gluz b{font-weight:700;color:var(--ink)}
+.gcards{display:grid;gap:28px;margin-top:16px}
+.gcard h3{font-size:16px;color:var(--fraco);font-weight:700;letter-spacing:0}
+.gcard .gtop{display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap;min-height:34px;margin:3px 0 10px}
+.gcard .gtop b{font-size:28px;font-weight:800;font-stretch:112%;line-height:1;white-space:nowrap}
+.gcard .gtop b u{text-decoration:none;font-size:.5em;font-weight:700}
+.gcard .gtop span{font-size:15px;color:var(--fraco)}
+.gcard .gtop em{font-style:normal;font-weight:700}
+.gbox{display:grid;grid-template-columns:28px minmax(0,1fr);gap:5px;--alt:116px}
+@media(min-width:560px){.gbox{--alt:148px}}
+.geixo{position:relative;height:var(--alt);margin-top:18px;font-size:12px;color:var(--fraco);text-align:right}
+.geixo span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.geixo span:nth-child(1){top:0}.geixo span:nth-child(2){top:50%}.geixo span:nth-child(3){top:100%}
+.gcx{position:relative}
+.glin{position:absolute;inset:18px 0 auto;height:var(--alt);border-bottom:1px solid var(--linha);background:linear-gradient(var(--linha),var(--linha)) no-repeat 0 0/100% 1px,linear-gradient(var(--linha),var(--linha)) no-repeat 0 50%/100% 1px;pointer-events:none}
+.gcols{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.gcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:10px;line-height:1;padding:18px 0 3px}
+.gcol .gba{width:min(22px,74%);height:var(--alt);flex:none;position:relative}
+.gcol .gba i{position:absolute;inset:auto 0 0;border-radius:4px 4px 0 0;min-height:3px}
+.gcol .gba .graj{background:var(--graj)}
+.gcol svg{width:13px;height:13px;margin:5px 0 4px;color:var(--fraco)}
+.gcol .ghr{font-size:12px;color:var(--fraco)}
+.gcol.gnoite{background:var(--suave)}
+.gcol:hover:not([aria-pressed=true]){background:var(--linha)}
+.gcol[aria-pressed=true]{background:var(--mar);color:#fff;--azul:#7fd4ee;--laranja:#ff9a57;--graj:#f7c3a3}
+.gcol[aria-pressed=true] :is(.ghr,svg){color:#d5edf6}
+.gnow{position:absolute;top:18px;width:2px;margin-left:-1px;height:var(--alt);background:var(--sol);pointer-events:none}
+.gnow b{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--laranja);background:var(--bg);padding:0 4px;border-radius:7px}
+@media(min-width:900px){.gcards{grid-template-columns:1fr 1fr;gap:20px 48px}.hh .cab{margin-bottom:4px}}
+</style>
+<section class="w hh" id="hh" hidden>
+<div class="cab"><h2>Hora a hora</h2><p class="gluz" id="hh-luz"></p></div>
+<div class="gcards">
+<div class="gcard"><h3>Força da onda, em metros</h3><div class="gtop" id="hh-t1"></div><div class="gbox"><div class="geixo" id="hh-e1"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-onda"></div></div></div></div>
+<div class="gcard"><h3>Força do vento, em km/h</h3><div class="gtop" id="hh-t2"></div><div class="gbox"><div class="geixo" id="hh-e2"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-vento"></div></div></div><p class="leg" id="hh-leg2"></p></div>
+</div>
+<p class="nota" id="hh-nota" style="margin-top:14px"></p>
+</section>
+
+<style>
 .det{padding-block:clamp(36px,5vw,64px);display:grid;gap:36px}
 .det h3{font-size:22px;margin-bottom:12px}
 .bus{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center}
@@ -316,7 +360,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 </style>
 <section class="w det">
 <div><h3>De onde vem</h3><div class="bus"><svg viewBox="-100 -100 200 200" id="bussola" role="img"></svg><div class="vem" id="vem"></div></div></div>
-<div><h3>Swell ou vento?</h3><div id="parte"></div></div>
+<div><h3 id="h-parte">Swell ou vento?</h3><div id="parte"></div></div>
 <div><h3>Vento</h3><div id="vento"></div></div>
 <div class="tri" id="tri"></div>
 </section>
@@ -443,6 +487,34 @@ const L = {}; for (const p of COM) for (const v of PREV.leituras[p.pt.i]) { cons
 const le = (id, dia, hora) => L[id + dia + '_' + hora];
 const doDia = (id, dia) => { const rs = [le(id, dia, 9), le(id, dia, 15)].filter(Boolean); return dia === hoje && agora.getHours() >= 12 && rs[1] ? [rs[1]] : rs; };
 const melhor = (rs) => rs.reduce((a, r) => (r.nota > a.nota ? r : a)), maior = (rs) => rs.reduce((a, r) => (r.H > a.H ? r : a));
+/* o detalhe de 3 em 3 horas fica num arquivo por ponto de mar, buscado so quando a pessoa abre o pico */
+const HORAS = {};
+const pedeHoras = (pt) => {
+  if (!PREV.passo || !pt || pt.i in HORAS) return;
+  HORAS[pt.i] = null;
+  fetch('dados/horas/' + pt.i + '.json', {cache: 'no-cache'}).then((x) => (x.ok ? x.json() : null)).then((d) => { HORAS[pt.i] = d && d.h ? d : false; if (st.v === 'pico' && PICO[st.id]?.pt === pt) pintaHoras(); }).catch(() => { HORAS[pt.i] = false; });
+};
+const horasDoDia = (p, dia) => {
+  const d = p?.pt && HORAS[p.pt.i], iso = DIAS[dia];
+  return !d || !iso ? [] : d.h.filter((x) => d.d[x[0]] === iso).map((x) => lerei(p, [dia, x[1], x[2], x[3], x[4], null, null, null, x[5], null, null, x[6], x[7], x[8], null, null, null]));
+};
+/* a hora escolhida: a leitura completa das 9h ou das 15h, senao a do grafico */
+const leQ = (id, dia, hora) => le(id, dia, hora) ?? horasDoDia(PICO[id], dia).find((r) => r.hora === hora);
+/* swell separado, pressao e modelo europeu so vem nas leituras completas: pega a mais perto da hora aberta */
+const cheia = (id, dia, hora) => [le(id, dia, 9), le(id, dia, 15)].filter(Boolean).sort((a, b) => Math.abs(a.hora - hora) - Math.abs(b.hora - hora))[0];
+/* nascer e por do sol daquele dia naquela praia, em hora de Brasilia */
+const sol = (lat, lon, d) => {
+  const R = Math.PI / 180, n = (Date.UTC(d.t.getFullYear(), d.t.getMonth(), d.t.getDate(), 12) - Date.UTC(2000, 0, 1, 12)) / 864e5 - lon / 360;
+  const M = (357.5291 + .98560028 * n) % 360, C = 1.9148 * Math.sin(M * R) + .02 * Math.sin(2 * M * R) + .0003 * Math.sin(3 * M * R);
+  const L = (M + C + 282.9372) % 360, J = n + .0053 * Math.sin(M * R) - .0069 * Math.sin(2 * L * R);
+  const dec = Math.asin(Math.sin(L * R) * Math.sin(23.4397 * R));
+  const co = (Math.sin(-.833 * R) - Math.sin(lat * R) * Math.sin(dec)) / (Math.cos(lat * R) * Math.cos(dec));
+  if (!(co >= -1 && co <= 1)) return null;
+  const w = Math.acos(co) / (2 * Math.PI), h = (f) => { const t = new Date(Date.UTC(2000, 0, 1, 12) + f * 864e5); return (t.getUTCHours() + 21) % 24 + t.getUTCMinutes() / 60; };
+  return [h(J - w), h(J + w)];
+};
+const hhmm = (h) => Math.floor(h) + 'h' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+const FUNDO = {swell: 'var(--azul)', vento: 'var(--laranja)', misto: 'repeating-linear-gradient(45deg,var(--azul) 0 3px,var(--laranja) 3px 6px)'};
 const VER = ['Melhor esperar', 'Fraquinho', 'Dá pra surfar', 'Vale a queda'];
 const ORI = {swell: 'Swell', vento: 'Onda de vento', misto: 'Misto'}, COR = {swell: 'var(--azul)', vento: 'var(--laranja)', misto: 'url(#misto)'};
 const marca = (n) => `<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${n >= 1 ? 'M3 8.5 6.5 12 13 4.5' : 'M3.5 8h9'}"/></svg></i>`;
@@ -528,7 +600,9 @@ ${ps.map((q) => `${q.dentro ? (q.ly - q.y > 6 ? `<path d="M${q.x} ${q.y}L${Math.
 
 /* ---------- pico ---------- */
 const pintaPico = () => {
-  const p = PICO[st.id], r = le(st.id, st.dia, st.hora) ?? doDia(st.id, st.dia)[0], d = D[st.dia]; st.hora = r.hora;
+  const p = PICO[st.id], r = leQ(st.id, st.dia, st.hora) ?? doDia(st.id, st.dia)[0], d = D[st.dia]; st.hora = r.hora;
+  const cp = cheia(st.id, st.dia, r.hora), outra = cp.hora !== r.hora ? ` <span class="nota">(das ${cp.hora}h)</span>` : '';
+  pedeHoras(p.pt);
   $('#p-nome').textContent = p.n; $('#cidade').textContent = p.mun + ', ' + p.est; $('#quando').textContent = nomeDia(d);
   $('#fav').setAttribute('aria-pressed', guardado('meu') === p.id);
   $('#p-alt').innerHTML = br(r.H) + '<small>m</small>';
@@ -548,15 +622,16 @@ const pintaPico = () => {
   $('#bussola').setAttribute('aria-label', `A onda vem de ${POR[ri(r.dir)]} e o vento vem de ${POR[ri(r.wdir)]}`);
   $('#bussola').innerHTML = `<circle r="72" fill="#7cc6de"/><g transform="rotate(${p.frente})"><path d="M-72 0A72 72 0 0 0 72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0Z" fill="#f3cf9e" stroke="#f3cf9e"/><path d="M72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0" fill="none" stroke="#fff" stroke-width="4"/></g>${[['N', 0, -81], ['S', 0, 92], ['L', 86, 5], ['O', -87, 5]].map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('')}${seta(r.dir, r.origem === 'misto' ? 'url(#misto)' : COR[r.origem], 7, 70, 6)}${seta(r.wdir, 'var(--ink)', 2.6, 70, 22)}`;
   $('#vem').innerHTML = `<p><small><i style="background:${r.origem === 'misto' ? 'linear-gradient(135deg,var(--azul) 50%,var(--laranja) 50%)' : COR[r.origem]}"></i>Onda</small><b>${ROSA[ri(r.dir)]}</b><em>${POR[ri(r.dir)]}</em></p><p><small><i style="background:var(--ink)"></i>Vento</small><b>${ROSA[ri(r.wdir)]}</b><em>${POR[ri(r.wdir)]}</em></p>`;
-  const mx = Math.max(1.5, r.H), barra = (t, H, T, dir, c) => `<div class="barra"><p><b>${t}</b><span class="num">${H == null ? '' : br(H) + ' m, ' + T + ' s, ' + ROSA[ri(dir)]}</span></p><div><i style="width:${(H ?? 0) / mx * 100}%;background:${c}"></i></div></div>`;
-  const diz = r.vH == null ? (r.origem === 'vento' ? `O modelo não separou a vaga nesta hora. Com ${r.T} s de período, o mar é curto, com jeito de onda de vento.` : 'O modelo não separou vaga nesta hora: o mar é quase todo ondulação.') : r.origem === 'vento' ? `Mar curto, de ${r.T} s. Quem manda é o vento de perto.` : r.origem === 'misto' ? 'Tem swell chegando, com vaga do vento por cima.' : 'A ondulação de longe é quem manda.';
-  $('#parte').innerHTML = (r.sH == null ? '' : barra(r.vH == null && r.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', r.sH, r.sT, r.sDir, r.vH == null && r.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (r.vH == null ? '' : barra('Vaga do vento', r.vH, r.vT, r.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
+  const mx = Math.max(1.5, cp.H), barra = (t, H, T, dir, c) => `<div class="barra"><p><b>${t}</b><span class="num">${H == null ? '' : br(H) + ' m, ' + T + ' s, ' + ROSA[ri(dir)]}</span></p><div><i style="width:${(H ?? 0) / mx * 100}%;background:${c}"></i></div></div>`;
+  const diz = cp.vH == null ? (cp.origem === 'vento' ? `O modelo não separou a vaga nesta hora. Com ${cp.T} s de período, o mar é curto, com jeito de onda de vento.` : 'O modelo não separou vaga nesta hora: o mar é quase todo ondulação.') : cp.origem === 'vento' ? `Mar curto, de ${cp.T} s. Quem manda é o vento de perto.` : cp.origem === 'misto' ? 'Tem swell chegando, com vaga do vento por cima.' : 'A ondulação de longe é quem manda.';
+  $('#h-parte').innerHTML = 'Swell ou vento?' + outra;
+  $('#parte').innerHTML = (cp.sH == null ? '' : barra(cp.vH == null && cp.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', cp.sH, cp.sT, cp.sDir, cp.vH == null && cp.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (cp.vH == null ? '' : barra('Vaga do vento', cp.vH, cp.vT, cp.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
   const TV = {terral: 'Terral: sopra da terra e deixa a onda lisa.', maral: 'Maral: sopra do mar e mexe a onda.', lateral: 'Lateral: cruza a praia e mexe um pouco a onda.'};
   $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}${r.v <= 9 ? ' Fraco assim, quase não atrapalha.' : ''}</p>`;
-  const ant = r.hora === 15 ? le(p.id, r.dia, 9) : le(p.id, r.dia - 1, 9), dp = ant ? r.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, r.dia, h)).find((q) => q?.eH != null);
-  $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${r.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (r.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - r.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
+  const ant = cp.hora === 15 ? le(p.id, cp.dia, 9) : le(p.id, cp.dia - 1, 9), dp = ant ? cp.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, cp.dia, h)).find((q) => q?.eH != null);
+  $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${cp.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (cp.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - cp.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
   $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>');
-  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} ${r.hora === 9 ? 'de manhã' : 'à tarde'}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
+  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
   const tops = D.filter((q) => q.i >= ini && q.i < fim()).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
   $('#t3').textContent = 'Os melhores dias em ' + p.n;
   $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Ainda é tendência.' : 'Ainda longe, só indicação.'}</span></button></li>`).join('');
@@ -564,6 +639,32 @@ const pintaPico = () => {
   $('#o-tit').textContent = 'Perto de ' + p.n + ', ' + (rel(d.i) ?? d.wl);
   $('#outros').innerHTML = ordena(per.map((x) => x.q), st.dia, 'nota').map((q) => linha(q, KM.get(q.p))).join('');
   $('#de').textContent = `Onda de mar aberto, do ponto de previsão a ${p.km} km daqui.`;
+  pintaHoras();
+};
+const pintaHoras = () => {
+  const p = PICO[st.id], rs = horasDoDia(p, st.dia), cx = $('#hh');
+  cx.hidden = rs.length < 3;
+  if (cx.hidden) return;
+  const d0 = HORAS[p.pt.i], luz = sol(p.lat, p.lon, D[st.dia]), claro = (h) => !luz || (h > luz[0] - 1 && h < luz[1] + 1);
+  $('#hh-luz').innerHTML = luz ? `<span>Amanhece <b>${hhmm(luz[0])}</b></span><span>Escurece <b>${hhmm(luz[1])}</b></span>` : '';
+  /* a escala e a mesma em todos os dias deste pico: trocar de dia da para comparar de olho */
+  let tH = 1, tV = 25;
+  for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tH = Math.max(tH, x[2]); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
+  tH = Math.ceil(tH * 2) / 2; tV = Math.ceil(tV / 10) * 10;
+  const r = rs.find((x) => x.hora === st.hora) ?? rs[0], alvo = (x) => x.hora === r.hora, alt = (v, t) => Math.max(2, Math.min(100, v / t * 100));
+  const ag = st.dia === hoje ? (agora.getHours() + agora.getMinutes() / 60 - rs[0].hora) / (PREV.passo * rs.length) * 100 + 50 / rs.length : -1;
+  const linha = ag >= 0 && ag <= 100 ? `<i class="gnow" style="left:${ag.toFixed(1)}%"><b>agora</b></i>` : '';
+  const col = (x, meio, rot) => `<button type="button" class="gcol${claro(x.hora) ? '' : ' gnoite'}" data-hh="${x.hora}" aria-pressed="${alvo(x)}" aria-label="${rot}">${meio}<span class="ghr num">${x.hora}h</span></button>`;
+  $('#hh-onda').innerHTML = rs.map((x) => col(x, `<span class="gba"><i style="height:${alt(x.H, tH)}%;background:${FUNDO[x.origem]}"></i></span>${setaV(x.dir)}`,
+    `${x.hora}h: onda de ${br(x.H)} metros, ${x.T} segundos, ${ORI[x.origem].toLowerCase()} de ${POR[ri(x.dir)]}`)).join('') + linha;
+  $('#hh-vento').innerHTML = rs.map((x) => col(x, `<span class="gba">${x.raj == null ? '' : `<i class="graj" style="height:${alt(x.raj, tV)}%"></i>`}<i style="height:${alt(x.v, tV)}%;background:var(--laranja)"></i></span>${setaV(x.wdir)}`,
+    `${x.hora}h: vento de ${x.v} km/h${x.raj == null ? '' : ', rajada de ' + x.raj + ' km/h'}, ${x.tipo}, de ${POR[ri(x.wdir)]}`)).join('') + linha;
+  $('#hh-e1').innerHTML = [br(tH), br(tH / 2), '0'].map((t) => `<span class="num">${t}</span>`).join('');
+  $('#hh-e2').innerHTML = [tV, tV / 2, 0].map((t) => `<span class="num">${t}</span>`).join('');
+  $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
+  $('#hh-t2').innerHTML = `<b class="num">${r.v}<u> km/h</u></b>${r.raj == null ? '' : `<span class="num">rajada ${r.raj}</span>`}<em>${ROSA[ri(r.wdir)]}</em><span>${r.tipo}, ${r.hora}h</span>`;
+  $('#hh-leg2').innerHTML = ['Vento', 'Rajada'].map((t, i) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${i ? 'var(--graj)' : 'var(--laranja)'}"/></svg>${t}</span>`).join('');
+  $('#hh-nota').textContent = `O modelo lê o mar de ${PREV.passo} em ${PREV.passo} horas. Toque numa hora para ver a ficha dela.` + (st.dia - ini > 4 ? ' Tão longe, a hora certa ainda muda bastante.' : '');
 };
 const pintaVazio = () => {
   const p = PICO[st.id], per = COM.map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 6);
@@ -591,6 +692,7 @@ document.addEventListener('click', (ev) => {
   if (s.ir) { if (s.ir === 'meu') meu() ? vai(meu()) : abre(); else { st.v = 'inicio'; mostra(true); try { location.hash = 'inicio'; } catch {} } return; }
   if (s.d) { st.dia = +s.d; return mostra(false); }
   if (s.h) { st.hora = +s.h; return mostra(false); }
+  if (s.hh) { st.hora = +s.hh; return mostra(false); }
   if (s.o) { st.ordem = s.o; return pintaInicio(); }
   if (s.rola) return $('#faixa').scrollBy({left: s.rola * $('#faixa').clientWidth * .8, behavior: 'smooth'});
   if (b.id === 'mais') { st.todas = true; return pintaInicio(); }
@@ -598,6 +700,12 @@ document.addEventListener('click', (ev) => {
   if (s.volta) { filtro = null; return busca(); }
   if (b.id === 'fav') { nuvem.por('meu', guardado('meu') === st.id ? null : st.id); mostra(false); }
 });
+$$('.gcols').forEach((e) => e.addEventListener('keydown', (ev) => {
+  const k = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (!k) return;
+  const hs = horasDoDia(PICO[st.id], st.dia).map((x) => x.hora), n = hs[hs.indexOf(st.hora) + k];
+  if (n == null) return; ev.preventDefault(); st.hora = n; mostra(false);
+  $(`[data-hh="${n}"]`, e)?.focus({preventScroll: true});
+}));
 $('#faixa').addEventListener('keydown', (ev) => { const k = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (!k) return; const n = st.dia + k; if (n < ini || n >= fim()) return; ev.preventDefault(); st.dia = n; mostra(false); });
 
 /* ---------- busca ---------- */
@@ -686,7 +794,7 @@ const cena = (cv, t) => {
   const c = cv.getContext('2d'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const casa = cv.dataset.cena === 'inicio', largo = w >= 800, r = casa ? null : le(st.id, st.dia, st.hora), tarde = casa || r.hora === 15;
+  const casa = cv.dataset.cena === 'inicio', largo = w >= 800, r = casa ? null : leQ(st.id, st.dia, st.hora) ?? doDia(st.id, st.dia)[0], tarde = casa || r.hora >= 14;
   const vento = casa ? 14 : r.v, tipo = casa ? 'terral' : r.tipo;
   /* medidas */
   const esc = Math.min(largo ? 124 : 92, h * (largo ? .185 : .132)), B = casa ? h * (largo ? .93 : .955) : h - (largo ? 64 : 92);
