@@ -257,6 +257,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .selo{display:inline-flex;align-items:center;gap:8px;height:40px;border-radius:20px;padding:0 16px 0 10px;background:#fff;color:#04293d;font-weight:700;font-size:16px}
 .selo i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.selo i svg{width:15px;height:15px;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .selo.v3{background:var(--sol)}.selo.v3 i{background:#04293d}.selo.v3 svg{stroke:#fff}.selo.v2 i{background:#0b7fb0}.selo.v2 svg{stroke:#fff}.selo.v1 i,.selo.v0 i{box-shadow:inset 0 0 0 2px #48697a}.selo.v1 svg,.selo.v0 svg{stroke:#48697a}
+.enr{display:inline-flex;align-items:center;height:40px;border-radius:20px;padding:0 16px;background:#04293dad;box-shadow:inset 0 0 0 1.5px #ffffff4d;font-weight:800;font-size:16px;white-space:nowrap}
+.enr u{text-decoration:none;font-weight:600}
 #frase{margin-top:16px;font-size:17px;line-height:1.4;max-width:25em;font-weight:500}
 .turno{margin-top:auto;align-self:center;display:flex;background:#04293de0;border-radius:26px;padding:4px}
 .turno button{height:44px;padding:0 20px;border-radius:22px;font-weight:600}.turno [aria-pressed=true]{background:#fff;color:#04293d}
@@ -267,7 +269,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <section class="hero"><canvas data-cena="pico" role="img" id="desenho"></canvas><div class="w">
 <h1><span id="p-nome"></span><button class="fav" id="fav" type="button" aria-label="Salvar como meu pico"><svg aria-hidden="true"><use href="#estrela"/></svg></button></h1>
 <p id="cidade"></p><p id="quando"></p>
-<div class="alt"><span class="g num" id="p-alt"></span><span class="selo" id="p-selo"></span></div>
+<div class="alt"><span class="g num" id="p-alt"></span><span class="selo" id="p-selo"></span><span class="enr num" id="p-en"></span></div>
 <p id="frase"></p>
 <div class="turno" role="group" aria-label="Período do dia"><button type="button" data-h="9">Manhã, 9h</button><button type="button" data-h="15">Tarde, 15h</button></div>
 </div></section>
@@ -353,15 +355,23 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .ven{display:flex;align-items:flex-end;gap:10px}.ven b{font-size:64px;font-weight:900;font-stretch:118%;line-height:.85;letter-spacing:-.04em}.ven span{font-weight:600;line-height:1.2}
 .reg{position:relative;height:12px;border-radius:6px;background:var(--suave);margin:18px 0 6px}.reg i{position:absolute;inset:0 auto 0 0;border-radius:6px}.reg .r{background:color-mix(in srgb,var(--laranja) 35%,transparent)}.reg .v{background:var(--laranja)}
 .esc{display:flex;justify-content:space-between;font-size:13px;color:var(--fraco);margin-bottom:12px}
+.enx{border-top:1px solid var(--linha);padding-top:26px}
+.enb{position:relative;height:12px;border-radius:6px;background:var(--suave);margin:18px 0 6px}
+.enb i{position:absolute;inset:0 auto 0 0;border-radius:6px;min-width:4px}
+.enb u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--bg)}
+.enm{position:relative;height:18px;font-size:13px;color:var(--fraco);margin-bottom:12px}
+.enm span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.enm span:first-child{left:0;transform:none}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;align-items:start;border-top:1px solid var(--linha);padding-top:26px}
 .tri .zap{grid-column:1/-1}.tri small{font-size:14px;color:var(--fraco);display:block}.tri b{font-size:clamp(24px,3.2vw,38px);font-weight:800;font-stretch:112%;line-height:1.15;display:block;white-space:nowrap}.tri b.s{font-size:clamp(17px,2vw,24px);font-stretch:100%;line-height:1.9}.tri b u{text-decoration:none;font-size:.6em}.tri span{font-size:14px;line-height:1.35;display:block}
 .zap{display:flex;justify-content:center;align-items:center;white-space:nowrap;height:52px;border-radius:26px;background:var(--sol);color:#04293d;font-weight:700;padding:0 24px;text-decoration:none}.zap:hover{background:#ff9150}
-@media(min-width:900px){.det{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 52px}.tri{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:40px}.tri .zap{grid-column:4;align-self:center}.bus{grid-template-columns:minmax(0,170px) minmax(0,1fr)}}
+@media(min-width:900px){.det{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 52px}.enx{grid-column:1/-1}.tri{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:40px}.tri .zap{grid-column:4;align-self:center}.bus{grid-template-columns:minmax(0,170px) minmax(0,1fr)}}
 </style>
 <section class="w det">
 <div><h3>De onde vem</h3><div class="bus"><svg viewBox="-100 -100 200 200" id="bussola" role="img"></svg><div class="vem" id="vem"></div></div></div>
 <div><h3 id="h-parte">Swell ou vento?</h3><div id="parte"></div></div>
 <div><h3>Vento</h3><div id="vento"></div></div>
+<div class="enx"><h3>Energia da onda</h3><div id="energia"></div></div>
 <div class="tri" id="tri"></div>
 </section>
 
@@ -471,6 +481,13 @@ const dist = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.
 const entra = (p, dir) => { const v = (k) => +p.ab[(k + 18) % 18], k = Math.round(dir / 20) % 18; return v(k) === 2 ? 2 : v(k - 1) === 2 || v(k + 1) === 2 ? 1 : 0; };
 const DIAS = PREV.dias, MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const D = DIAS.map((iso, i) => { const [a, m, d] = iso.split('-').map(Number), t = new Date(a, m - 1, d); return {i, iso, d, m, w: SEM[t.getDay()], wl: SEMANA[t.getDay()], mes: MES[m - 1], t}; });
+/* Energia da onda: altura e periodo num numero so, em kJ por metro de frente de onda.
+   E = (rho*g/16) * Hs^2 * L, com L = g*T^2/(2*pi) (mar aberto), rho 1025, g 9,81. Da 0,98 * H^2 * T^2. */
+const FKJ = ['molinho', 'pouca for\u00e7a', 'for\u00e7a m\u00e9dia', 'onda forte', 'mar pesado'];
+const TKJ = [100, 300, 800, 2000], KJMAX = 2500;
+const energia = (H, T) => Math.round(.98 * H * H * T * T);
+const faixaKJ = (kj) => TKJ.filter((t) => kj >= t).length;
+const larKJ = (kj) => (Math.sqrt(Math.min(kj, KJMAX) / KJMAX) * 100).toFixed(1);
 const lerei = (p, v) => {
   const [dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, nos, raj, wdir, hpa, eH, eT] = v;
   const dif = Math.abs((((wdir - p.frente + 180) % 360) + 360) % 360 - 180);
@@ -478,9 +495,10 @@ const lerei = (p, v) => {
   const pv = nos <= 5 ? 2 : tipo === 'terral' ? (nos <= 15 ? 2 : .5) : tipo === 'lateral' ? (nos <= 10 ? .5 : -.5) : (nos <= 10 ? -.5 : -2);
   const en = entra(p, dir);
   const nota = Math.round(10 * Math.max(0, Math.min(10, Math.min(6, 1.5 * Math.sqrt(H * H * T)) + Math.max(0, Math.min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10;
+  const kj = energia(H, T);
   const parte = ((vH ?? 0) / H) ** 2;
   const origem = T <= 7 || (T === 8 && parte >= .5) ? 'vento' : parte >= .5 ? 'misto' : 'swell';
-  return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
+  return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, kj, fkj: faixaKJ(kj), nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
 };
 const L = {}; for (const p of COM) for (const v of PREV.leituras[p.pt.i]) { const r = lerei(p, v); L[p.id + r.dia + '_' + r.hora] = r; }
 /* leituras de hoje que ja passaram saem da conta */
@@ -606,6 +624,8 @@ const pintaPico = () => {
   $('#p-nome').textContent = p.n; $('#cidade').textContent = p.mun + ', ' + p.est; $('#quando').textContent = nomeDia(d);
   $('#fav').setAttribute('aria-pressed', guardado('meu') === p.id);
   $('#p-alt').innerHTML = br(r.H) + '<small>m</small>';
+  $('#p-en').innerHTML = `${br(r.kj, 0)} kJ<u>,\u00a0${FKJ[r.fkj]}</u>`;
+  $('#p-en').setAttribute('aria-label', `Energia da onda: ${br(r.kj, 0)} quilojoules, ${FKJ[r.fkj]}`);
   $('#p-selo').outerHTML = `<span class="selo v${r.nv}" id="p-selo">${marca(r.nv)}${VER[r.nv]}</span>`;
   $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo}, ${r.v} km/h.${r.en === 0 ? ' Esta praia fica abrigada dessa ondulação: deve chegar bem menor.' : r.en === 1 ? ' A ondulação entra de lado e deve chegar menor.' : ''}`;
   $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
@@ -628,10 +648,15 @@ const pintaPico = () => {
   $('#parte').innerHTML = (cp.sH == null ? '' : barra(cp.vH == null && cp.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', cp.sH, cp.sT, cp.sDir, cp.vH == null && cp.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (cp.vH == null ? '' : barra('Vaga do vento', cp.vH, cp.vT, cp.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
   const TV = {terral: 'Terral: sopra da terra e deixa a onda lisa.', maral: 'Maral: sopra do mar e mexe a onda.', lateral: 'Lateral: cruza a praia e mexe um pouco a onda.'};
   $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}${r.v <= 9 ? ' Fraco assim, quase não atrapalha.' : ''}</p>`;
+  const marca3 = [300, 800, 2000];
+  $('#energia').innerHTML = `<div class="ven"><b class="num">${br(r.kj, 0)}</b><span>kJ<br>${cap(FKJ[r.fkj])}</span></div>`
+    + `<div class="enb"><i style="width:${larKJ(r.kj)}%;background:${FUNDO[r.origem]}"></i>${marca3.map((t) => `<u style="left:${larKJ(t)}%"></u>`).join('')}</div>`
+    + `<div class="enm num"><span>0</span>${marca3.map((t) => `<span style="left:${larKJ(t)}%">${br(t, 0)}</span>`).join('')}</div>`
+    + `<p class="nota">A energia junta altura e per\u00edodo num n\u00famero s\u00f3. Duas ondas de 1,5 m n\u00e3o t\u00eam a mesma for\u00e7a: a de 14 s chega com quatro vezes mais energia que a de 7 s e quebra bem mais grossa. Guarde o n\u00famero de um dia que voc\u00ea curtiu, ele vira sua r\u00e9gua.</p>`;
   const ant = cp.hora === 15 ? le(p.id, cp.dia, 9) : le(p.id, cp.dia - 1, 9), dp = ant ? cp.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, cp.dia, h)).find((q) => q?.eH != null);
   $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${cp.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (cp.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - cp.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
   $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>');
-  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
+  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}, ${br(r.kj, 0)} kJ de energia (${FKJ[r.fkj]}). Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
   const tops = D.filter((q) => q.i >= ini && q.i < fim()).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
   $('#t3').textContent = 'Os melhores dias em ' + p.n;
   $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Ainda é tendência.' : 'Ainda longe, só indicação.'}</span></button></li>`).join('');
@@ -661,7 +686,7 @@ const pintaHoras = () => {
     `${x.hora}h: vento de ${x.v} km/h${x.raj == null ? '' : ', rajada de ' + x.raj + ' km/h'}, ${x.tipo}, de ${POR[ri(x.wdir)]}`)).join('') + linha;
   $('#hh-e1').innerHTML = [br(tH), br(tH / 2), '0'].map((t) => `<span class="num">${t}</span>`).join('');
   $('#hh-e2').innerHTML = [tV, tV / 2, 0].map((t) => `<span class="num">${t}</span>`).join('');
-  $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
+  $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span class="num">${br(r.kj, 0)} kJ</span><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
   $('#hh-t2').innerHTML = `<b class="num">${r.v}<u> km/h</u></b>${r.raj == null ? '' : `<span class="num">rajada ${r.raj}</span>`}<em>${ROSA[ri(r.wdir)]}</em><span>${r.tipo}, ${r.hora}h</span>`;
   $('#hh-leg2').innerHTML = ['Vento', 'Rajada'].map((t, i) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${i ? 'var(--graj)' : 'var(--laranja)'}"/></svg>${t}</span>`).join('');
   $('#hh-nota').textContent = `O modelo lê o mar de ${PREV.passo} em ${PREV.passo} horas. Toque numa hora para ver a ficha dela.` + (st.dia - ini > 4 ? ' Tão longe, a hora certa ainda muda bastante.' : '');
