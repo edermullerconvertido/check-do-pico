@@ -7,14 +7,14 @@ Site de previsão de ondas por nome de praia. O GitHub busca a previsão 4 vezes
 | Arquivo | Para que serve |
 | --- | --- |
 | `.github/workflows/atualizar.yml` | A rotina: horários, busca da previsão e publicação |
-| `atualizar.py` | Baixa a previsão da NOAA e monta `site/dados/previsao.json` |
+| `atualizar.py` | Baixa a previsão da NOAA, monta `site/dados/previsao.json` e os gráficos de `site/dados/horas/` |
 | `requirements.txt` | Programas que o `atualizar.py` usa |
 | `site/index.html` | O site |
 | `site/praias.json` | As 512 praias: nome, cidade, posição e para onde a praia olha |
 | `site/capa.jpg` | Imagem que aparece ao mandar o link no WhatsApp |
 | `site/icone*`, `site/app.webmanifest` | Ícones, inclusive para a tela inicial do celular |
 
-O `site/dados/previsao.json` não fica no repositório. Ele é criado a cada rodada e vai direto para o ar.
+O `site/dados/previsao.json` não fica no repositório. Ele é criado a cada rodada e vai direto para o ar. O mesmo vale para a pasta `site/dados/horas/`, com um arquivo por ponto de mar (cerca de 4 KB cada), que é o que alimenta o gráfico de hora em hora. O celular só baixa o arquivo do pico que a pessoa abriu.
 
 ## Como colocar no ar
 
@@ -61,6 +61,15 @@ Em **Settings > Pages > Custom domain**, escreva o domínio (exemplo: `www.seudo
 - Segunda opinião de altura e período: ECMWF Open Data, licença CC BY 4.0. O crédito no rodapé é obrigatório.
 - Posição e direção das praias: OpenStreetMap, licença ODbL. O crédito no rodapé é obrigatório.
 - Parte dos nomes e posições: [Surf Dawn](https://github.com/scgm11/surf-dawn-data). O projeto diz que os dados são públicos, mas não traz uma licença. Peça autorização ao autor antes de divulgar o site.
+
+## Hora a hora
+
+Ao abrir um pico, abaixo da faixa de dias aparecem dois gráficos do dia escolhido: força da onda em metros e força do vento em km/h, com a rajada atrás. Embaixo de cada barra, a seta mostra de onde vem. As barras são de 3 em 3 horas, que é o passo do modelo da NOAA, e a escala é a mesma em todos os dias daquele pico, para dar para comparar de olho ao trocar de dia.
+
+- As horas de noite ficam com fundo cinza. O nascer e o pôr do sol são calculados para a posição da praia, sem tabela nenhuma.
+- A linha laranja marca a hora de agora.
+- Tocar numa hora troca a ficha inteira: altura, bússola, vento e o recado do WhatsApp.
+- Swell separado da vaga, pressão e modelo europeu só existem nas leituras das 9h e das 15h. Quando a hora aberta é outra, a seção diz de qual hora é o dado.
 
 ## Limites
 

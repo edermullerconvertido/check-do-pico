@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import math
 import os
+import shutil
 import sys
 import threading
 import time
@@ -25,6 +26,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 PRAIAS = os.path.join(AQUI, "site", "praias.json")
 SAIDA = os.path.join(AQUI, "site", "dados", "previsao.json")
+SAIDA_HORAS = os.path.join(AQUI, "site", "dados", "horas")
 
 # Duas copias oficiais do mesmo acervo da NOAA. Se a primeira falhar, tenta a segunda.
 NOAA = os.environ.get(
@@ -37,7 +39,8 @@ ECMWF = os.environ.get(
 ).split(",")
 
 FUSO = dt.timezone(dt.timedelta(hours=-3))  # horario de Brasilia
-HORAS_UTC = (12, 18)  # 9h e 15h em Brasilia
+HORAS_UTC = (12, 18)  # 9h e 15h em Brasilia: as leituras completas, do resumo de cada dia
+PASSO_H = 3  # de 3 em 3 horas: o grafico de hora em hora do dia aberto
 ALCANCE_H = 384  # 16 dias
 KM_MAX = 60  # distancia maxima entre a praia e o ponto de mar
 NO = 1.943844  # m/s para nos
@@ -53,6 +56,10 @@ AR = {
     "raj": ("GUST", "surface"), "p": ("PRMSL", "mean sea level"),
 }
 AGUA = {"agua": ("TMP", "surface"), "terra": ("LAND", "surface")}
+
+# Nos horarios entre uma leitura completa e outra vem so o que o grafico mostra: forca da onda e do vento.
+ONDA_H = {k: ONDA[k] for k in ("H", "T", "D", "vH")}
+AR_H = {k: AR[k] for k in ("u", "v", "raj")}
 
 
 def log(*a):
@@ -287,8 +294,8 @@ def main():
     r, base = acha_rodada(agora)
     log(f"Rodada da NOAA: {r:%d/%m/%Y %H} UTC, em {base}")
 
-    passos = [r + dt.timedelta(hours=f) for f in range(0, ALCANCE_H + 1, 6)]
-    passos = [t for t in passos if t.hour in HORAS_UTC]
+    todos = [r + dt.timedelta(hours=f) for f in range(0, ALCANCE_H + 1, PASSO_H)]
+    passos = [t for t in todos if t.hour in HORAS_UTC]
     f_de = lambda t: int((t - r).total_seconds() // 3600)
 
     h_ini = campos(arq_onda(base, r, f_de(passos[0])), {"H": ONDA["H"]})["H"]
@@ -300,14 +307,14 @@ def main():
         sys.exit("ERRO: praias demais sem ponto de previsao, algo mudou no arquivo da NOAA")
 
     def um_passo(t):
-        f = f_de(t)
-        o = campos(arq_onda(base, r, f), ONDA)
-        a = campos(arq_ar(base, r, f), AR)
+        f, cheio = f_de(t), t.hour in HORAS_UTC
+        o = campos(arq_onda(base, r, f), ONDA if cheio else ONDA_H)
+        a = campos(arq_ar(base, r, f), AR if cheio else AR_H)
         return t, {k: c.em(LA, LO) for k, c in {**o, **a}.items()}
 
     with ThreadPoolExecutor(int(os.environ.get("BAIXAR_JUNTO", "6"))) as ex:
-        dados = dict(ex.map(um_passo, passos))
-    log(f"{len(dados)} horarios lidos em {time.time() - t0:.0f} s")
+        dados = dict(ex.map(um_passo, todos))
+    log(f"{len(dados)} horarios lidos, {len(passos)} deles completos, em {time.time() - t0:.0f} s")
 
     # agua: do primeiro horario que tiver os dois campos
     agua = [None] * len(pontos)
@@ -362,8 +369,34 @@ def main():
     if max(vs) > 120 or not (960 < min(ps) and max(ps) < 1060):
         sys.exit("ERRO: vento ou pressao fora do esperado")
 
+    # Grafico de hora em hora: um arquivo por ponto de mar, leve, baixado so quando a pessoa abre o pico.
+    quadro = {d: i for i, d in enumerate(dias)}
+    horas, fora = [], 0
+    for k in range(len(pontos)):
+        linhas = []
+        for t in todos:
+            loc = t.astimezone(FUSO)
+            i = quadro.get(loc.date().isoformat())
+            if i is None:  # ponta de dia que o resumo nao cobre
+                continue
+            d = {n: v[k] for n, v in dados[t].items()}
+            if not all(math.isfinite(d[n]) for n in ("H", "T", "D", "u", "v")):
+                fora += 1
+                continue
+            vel = math.hypot(d["u"], d["v"]) * NO
+            vem = math.degrees(math.atan2(-d["u"], -d["v"])) % 360
+            linhas.append([
+                i, loc.hour, num(d["H"], 1), num(d["D"]) % 360, num(d["T"]), num(d["vH"], 1),
+                round(vel, 1), num(max(d["raj"] * NO, vel), 1) if math.isfinite(d["raj"]) else None, num(vem) % 360,
+            ])
+        horas.append(linhas)
+    cheias = min(len(x) for x in horas)
+    if cheias < 0.9 * len(todos):
+        sys.exit(f"ERRO: faltam horarios demais no grafico ({cheias} de {len(todos)}, {fora} buracos)")
+
     saida = {
         "v": 1,
+        "passo": PASSO_H,
         "rodada": f"{r:%Y-%m-%dT%H:%M:%SZ}",
         "gerado": f"{agora:%Y-%m-%dT%H:%M:%SZ}",
         "ecmwf": None if not eu_r else f"{eu_r:%Y-%m-%dT%H:%M:%SZ}",
@@ -373,10 +406,24 @@ def main():
         "leituras": leituras,
     }
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
+    # a pasta das horas vai primeiro: assim o previsao.json nunca aponta para um grafico que nao existe
+    novo = SAIDA_HORAS + ".novo"
+    shutil.rmtree(novo, ignore_errors=True)
+    os.makedirs(novo)
+    kb = 0
+    for k, linhas in enumerate(horas):
+        arq = os.path.join(novo, f"{k}.json")
+        with open(arq, "w", encoding="utf-8") as fp:
+            json.dump({"r": saida["rodada"], "d": dias, "h": linhas}, fp, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        kb += os.path.getsize(arq)
+    shutil.rmtree(SAIDA_HORAS, ignore_errors=True)
+    os.replace(novo, SAIDA_HORAS)
+
     with open(SAIDA + ".novo", "w", encoding="utf-8") as fp:
         json.dump(saida, fp, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     os.replace(SAIDA + ".novo", SAIDA)
-    log(f"Pronto: {len(dias)} dias, ondas de {min(hs)} a {max(hs)} m, {os.path.getsize(SAIDA) // 1024} KB, {time.time() - t0:.0f} s")
+    log(f"Pronto: {len(dias)} dias, ondas de {min(hs)} a {max(hs)} m, {os.path.getsize(SAIDA) // 1024} KB")
+    log(f"Hora em hora: {len(horas)} pontos, {cheias} horarios cada, {kb // 1024} KB no total ({kb // max(1, len(horas)) // 1024 or 1}~ KB por pico), {time.time() - t0:.0f} s")
 
 
 if __name__ == "__main__":
