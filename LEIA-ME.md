@@ -10,11 +10,43 @@ Site de previsão de ondas por nome de praia. O GitHub busca a previsão 4 vezes
 | `atualizar.py` | Baixa a previsão da NOAA, monta `site/dados/previsao.json` e os gráficos de `site/dados/horas/` |
 | `requirements.txt` | Programas que o `atualizar.py` usa |
 | `site/index.html` | O site |
+| `seo.py` | Gera as páginas de busca (uma por pico, cidade e estado), o sitemap, o `robots.txt` e o `llms.txt` |
 | `site/praias.json` | As 512 praias: nome, cidade, posição e para onde a praia olha |
 | `site/capa.jpg` | Imagem que aparece ao mandar o link no WhatsApp |
 | `site/icone*`, `site/app.webmanifest` | Ícones, inclusive para a tela inicial do celular |
 
 O `site/dados/previsao.json` não fica no repositório. Ele é criado a cada rodada e vai direto para o ar. O mesmo vale para a pasta `site/dados/horas/`, com um arquivo por ponto de mar (cerca de 4 KB cada), que é o que alimenta o gráfico de hora em hora. O celular só baixa o arquivo do pico que a pessoa abriu.
+
+## Páginas de busca (SEO e GEO)
+
+O `seo.py` roda logo depois do `atualizar.py`, na mesma rotina, e escreve dentro de `site/`:
+
+| Endereço | O que é |
+| --- | --- |
+| `/previsao-de-ondas/` | Índice do Brasil, estado por estado |
+| `/previsao-de-ondas/<estado>/` | Uma página por estado, com as cidades e onde está melhor hoje |
+| `/previsao-de-ondas/<estado>/<cidade>/` | Uma página por cidade, com os picos lado a lado |
+| `/previsao-de-ondas/<estado>/<cidade>/<praia>/` | Uma página por pico: resposta do dia, 5 dias, de onde a ondulação entra, picos vizinhos |
+| `.../<praia>/index.md` | A mesma página em Markdown, para ChatGPT, Claude, Perplexity e outros agentes lerem |
+| `/sitemap.xml` | Mapa do site, dividido por tipo de página |
+| `/robots.txt` | Libera os buscadores e as IAs de busca |
+| `/llms.txt` | Resumo do site, das regras e das fontes, para as IAs de busca |
+
+Nada disso fica no repositório: é criado a cada rodada, como o `previsao.json`.
+
+As páginas mostram os mesmos `DIAS_LIVRES` dias que o site mostra para quem não se cadastrou,
+e levam para o check completo. As contas (nota, energia, terral ou maral, swell ou onda de vento)
+são as mesmas do `site/index.html`: se mudar a regra lá, mude aqui também.
+
+Praia com `aproximada: true` ganha página, mas com `noindex` e fora do sitemap, para não soltar
+300 páginas parecidas de uma vez. Quando a posição for conferida, tire o `aproximada` do
+`praias.json` ou rode com `CDP_SEO_TUDO=1`.
+
+Para rodar na mão, depois do `atualizar.py`:
+
+```
+CDP_URL=https://checkdopico.com.br python seo.py
+```
 
 ## Como colocar no ar
 
