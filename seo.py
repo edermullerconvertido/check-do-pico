@@ -69,6 +69,20 @@ FAIXA_J = ["molinho", "pouca força", "força média", "onda forte", "mar pesado
 LIM_J = [1e5, 3e5, 8e5, 2e6]
 
 
+def acha_gtm():
+    """Pega o conteiner do Gerenciador de tags do proprio site/index.html.
+    Assim as paginas de busca medem no mesmo lugar que o app, sem repetir o numero aqui."""
+    try:
+        with open(os.path.join(SITE, "index.html"), encoding="utf-8") as fp:
+            m = re.search(r"GTM-[A-Z0-9]{4,10}", fp.read())
+        return m.group(0) if m else None
+    except OSError:
+        return None
+
+
+GTM = os.environ.get("CDP_GTM") or None  # preenchido no main, do index.html
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -318,6 +332,22 @@ footer a{color:var(--fraco)}
 """
 
 
+def gtm_cabeca():
+    if not GTM:
+        return ""
+    return ("\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),"
+            "event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),"
+            "dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='"
+            "+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','" + GTM + "');</script>")
+
+
+def gtm_corpo():
+    if not GTM:
+        return ""
+    return (f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM}" height="0" '
+            f'width="0" style="display:none;visibility:hidden"></iframe></noscript>\n')
+
+
 def cabeca(titulo, descricao, caminho, jsonld, md=False, indexa=True):
     url = BASE + caminho
     robots_tag = ("index,follow,max-image-preview:large,max-snippet:-1" if indexa
@@ -348,11 +378,11 @@ def cabeca(titulo, descricao, caminho, jsonld, md=False, indexa=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap">
-<link rel="stylesheet" href="{BASE}/previsao.css">
+<link rel="stylesheet" href="{BASE}/previsao.css">{gtm_cabeca()}
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False, separators=(",", ":"))}</script>
 </head>
 <body>
-<header><div class="w"><a href="{BASE}/">Check do Pico</a></div></header>
+{gtm_corpo()}<header><div class="w"><a href="{BASE}/">Check do Pico</a></div></header>
 <main class="w">
 """
 
@@ -872,6 +902,9 @@ def llms(picos, ufs, agora):
 # ---------- a rotina ----------
 
 def main():
+    global GTM
+    if GTM is None:
+        GTM = acha_gtm()
     agora = dt.datetime.now(dt.timezone.utc)
     picos, prev = carrega()
     if prev.get("gerado"):
@@ -965,6 +998,7 @@ def main():
     fora = len(com) - len(urls_picos)
     log(f"SEO pronto: {len(com)} paginas de pico, {len(urls_cidades)} de cidade, {len(urls_estados)} de estado, "
         f"{bytes_total // 1024} KB no total.")
+    log("Gerenciador de tags: " + (GTM if GTM else "nao achei no index.html, paginas sem medicao"))
     log(f"No sitemap: {len(urls_picos)} picos." + (f" Com noindex, por posicao aproximada: {fora}. "
         f"Para liberar todas, rode com CDP_SEO_TUDO=1." if fora else ""))
     if sem:
