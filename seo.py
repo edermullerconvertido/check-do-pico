@@ -140,7 +140,7 @@ def potencia(H, T):
 
 
 def kw(w):
-    return f"{br(w, 1 if w < 9.95 else 0)} kW"
+    return f"{br(w, 1 if .05 <= w < 9.95 else 0)} kW"
 
 
 def faixa_p(w):
@@ -175,6 +175,10 @@ def efeito(tipo, k):
 def lerei(p, v):
     """Transforma uma linha crua da previsao na leitura que a pagina mostra."""
     dia, hora, H, direcao, T, sH, sDir, sT, vH, vDir, vT, nos, raj, wdir, hpa, eH, eT = v
+    parte = ((vH or 0) / H) ** 2 if H else 0
+    f = p.get("fator") or 1
+    if f != 1:
+        H, sH, vH, eH = (None if x is None else jround(x * f * 10) / 10 for x in (H, sH, vH, eH))
     dif = abs(((wdir - p["frente"] + 180) % 360 + 360) % 360 - 180)
     tipo = "terral" if dif >= 120 else "lateral" if dif > 60 else "maral"
     if nos <= 5:
@@ -189,7 +193,6 @@ def lerei(p, v):
     nota = jround(10 * max(0, min(10, min(6, 1.5 * math.sqrt(H * H * T))
                                   + max(0, min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10
     j, pot = energia(H), potencia(H, T)
-    parte = ((vH or 0) / H) ** 2 if H else 0
     origem = "vento" if (T <= 7 or (T == 8 and parte >= .5)) else "misto" if parte >= .5 else "swell"
     return {
         "dia": dia, "hora": hora, "H": H, "dir": direcao, "T": T,
@@ -287,6 +290,7 @@ def carrega():
             "lon": q["lon"],
             "frente": q.get("olha") if q.get("olha") is not None else 90,
             "ab": q.get("abertura") or "2" * 18,
+            "fator": q.get("fator") or 1,  # praia abrigada: parte da onda de mar aberto que chega nela
             "apelidos": [x.strip() for x in (q.get("apelidos") or "").split(",") if x.strip()],
             "aproximada": bool(q.get("aproximada")),
             "pt": ponto[0] if ponto else None,
@@ -632,9 +636,12 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
         qual = {"terral": "sopra da terra para o mar", "maral": "sopra do mar para a terra",
                 "lateral": "cruza a praia"}[r["tipo"]] + " e " + efeito(r["tipo"], r["v"])
         html += (f"<p>O vento de hoje é <b>{r['tipo']}</b>, de {r['v']} km/h: {qual}. "
-                 f"A altura de {br(r['H'])} m é a da onda em mar aberto em frente à praia, não a da "
-                 f"arrebentação. Como referência, equivale a uma onda {corpo(r['H'])} do surfista, e o fundo "
-                 f"pode aumentar ou reduzir esse tamanho.</p>")
+                 + (f"A altura de {br(r['H'])} m é uma estimativa do que chega à praia, cerca de "
+                    f"{jround(p['fator'] * 100)}% da onda de mar aberto, porque a costa protege este pico.</p>"
+                    if p["fator"] < 1 else
+                    f"A altura de {br(r['H'])} m é a da onda em mar aberto em frente à praia, não a da "
+                    f"arrebentação. Como referência, equivale a uma onda {corpo(r['H'])} do surfista, e o fundo "
+                    f"pode aumentar ou reduzir esse tamanho.</p>"))
     else:
         html += ("<p><b>Altura</b> é a da onda em mar aberto em frente à praia, não a da onda que quebra. "
                  "<b>Período</b> é o tempo entre uma onda e outra: quanto maior, mais potência na arrebentação.</p>")
