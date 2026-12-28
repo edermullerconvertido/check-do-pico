@@ -66,8 +66,8 @@ MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "no
 VER = ["Condição ruim", "Condição regular", "Condição boa", "Condição muito boa"]
 NIVEL = ["Ruim", "Regular", "Boa", "Muito boa"]  # a mesma escala, para a coluna Condição das tabelas
 ORI = {"swell": "Swell", "vento": "Onda de vento", "misto": "Misto"}
-FAIXA_J = ["muito baixa", "baixa", "moderada", "alta", "muito alta"]
-LIM_J = [1e5, 3e5, 8e5, 2e6]
+FAIXA_P = ["muito baixa", "baixa", "moderada", "alta", "muito alta"]
+LIM_P = [5, 15, 30, 45]  # kW por metro de onda
 
 
 def acha_gtm():
@@ -129,13 +129,22 @@ def entra(ab, direcao):
     return 1 if (v(k - 1) == 2 or v(k + 1) == 2) else 0
 
 
-def energia(H, T):
-    j = 980 * H * H * T * T
-    return jround(j / 100) * 100 if j < 1e5 else jround(j / 1e3) * 1e3
+def energia(H):
+    """Joules por metro quadrado de mar: rho*g*Hs^2/16."""
+    return jround(628 * H * H / 10) * 10
 
 
-def faixa_j(j):
-    return len([t for t in LIM_J if j >= t])
+def potencia(H, T):
+    """kW por metro de onda: rho*g^2*Hs^2*T/(64*pi)."""
+    return .49 * H * H * T
+
+
+def kw(w):
+    return f"{br(w, 1 if w < 9.95 else 0)} kW"
+
+
+def faixa_p(w):
+    return len([t for t in LIM_P if w >= t])
 
 
 def corpo(m):
@@ -179,7 +188,7 @@ def lerei(p, v):
     en = entra(p["ab"], direcao)
     nota = jround(10 * max(0, min(10, min(6, 1.5 * math.sqrt(H * H * T))
                                   + max(0, min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10
-    j = energia(H, T)
+    j, pot = energia(H), potencia(H, T)
     parte = ((vH or 0) / H) ** 2 if H else 0
     origem = "vento" if (T <= 7 or (T == 8 and parte >= .5)) else "misto" if parte >= .5 else "swell"
     return {
@@ -187,7 +196,7 @@ def lerei(p, v):
         "sH": sH, "sDir": sDir, "sT": sT, "vH": vH, "vDir": vDir, "vT": vT,
         "v": kmh(nos), "raj": None if raj is None else kmh(raj), "wdir": wdir,
         "hpa": hpa, "eH": eH, "eT": eT, "en": en, "tipo": tipo, "nota": nota,
-        "origem": origem, "j": j, "fj": faixa_j(j),
+        "origem": origem, "j": j, "pot": pot, "fp": faixa_p(pot),
         "nv": 3 if nota >= 7 else 2 if nota >= 5.5 else 1 if nota >= 4 else 0,
     }
 
@@ -507,7 +516,7 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
                     f"{'entra direto na praia' if r['en'] == 2 else 'entra de lado, por isso deve chegar menor' if r['en'] == 1 else 'quase não entra, porque a costa protege a praia dessa direção'}. "
                     f"Avaliação do dia: <b class=\"v{r['nv']}\">{VER[r['nv']].lower()}</b>.</p>")
         fichas = [f"{br(r['H'])} m", f"{r['T']} s", f"{ROSA[ri(r['dir'])]}",
-                  f"vento {r['v']} km/h {r['tipo']}", f"{br(r['j'], 0)} J, energia {FAIXA_J[r['fj']]}"]
+                  f"vento {r['v']} km/h {r['tipo']}", f"{br(r['j'], 0)} J, {kw(r['pot'])}, potência {FAIXA_P[r['fp']]}"]
         if agua:
             fichas.append(f"água {grau(agua)} °C")
         agora_html = '<div class="agora">' + "".join(f"<span>{esc(x)}</span>" for x in fichas) + "</div>"
@@ -609,17 +618,17 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
         if r["origem"] == "swell":
             html += (f"<p>A onda de hoje é <b>swell</b>: ondulação formada longe da costa, que chega "
                      f"mais organizada, com {r['T']} s entre uma onda e outra. Quanto maior o período, maior a "
-                     f"potência na arrebentação. A energia de hoje é {FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por "
-                     f"metro de frente de onda.</p>")
+                     f"potência na arrebentação. A potência de hoje é {FAIXA_P[r['fp']]}: {kw(r['pot'])} por metro "
+                     f"de onda, com {br(r['j'], 0)} J de energia.</p>")
         elif r["origem"] == "vento":
             html += (f"<p>A onda de hoje é <b>onda de vento</b>: mar gerado pelo vento local, com período "
                      f"curto, de {r['T']} s, e menos potência que um swell da mesma altura. Nesse cenário, a "
-                     f"qualidade depende principalmente do vento de cada horário. A energia de hoje é "
-                     f"{FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por metro de frente de onda.</p>")
+                     f"qualidade depende principalmente do vento de cada horário. A potência de hoje é "
+                     f"{FAIXA_P[r['fp']]}: {kw(r['pot'])} por metro de onda, com {br(r['j'], 0)} J de energia.</p>")
         else:
             html += (f"<p>Hoje o mar é <b>misto</b>: swell e vaga do vento local chegam ao mesmo "
-                     f"tempo, com {r['T']} s de período, e a formação tende a ser menos organizada. A energia é "
-                     f"{FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por metro de frente de onda.</p>")
+                     f"tempo, com {r['T']} s de período, e a formação tende a ser menos organizada. A potência é "
+                     f"{FAIXA_P[r['fp']]}: {kw(r['pot'])} por metro de onda, com {br(r['j'], 0)} J de energia.</p>")
         qual = {"terral": "sopra da terra para o mar", "maral": "sopra do mar para a terra",
                 "lateral": "cruza a praia"}[r["tipo"]] + " e " + efeito(r["tipo"], r["v"])
         html += (f"<p>O vento de hoje é <b>{r['tipo']}</b>, de {r['v']} km/h: {qual}. "
@@ -654,7 +663,8 @@ def markdown_pico(p, titulo, desc, r, por_dia, dias, vizinhos, agora):
               f"- Origem: {ORI[r['origem']]}",
               f"- Direção da ondulação: {ROSA[ri(r['dir'])]} ({POR[ri(r['dir'])]})",
               f"- Vento: {r['v']} km/h {r['tipo']} ({forca(r['v'])})",
-              f"- Energia da onda: {br(r['j'], 0)} J por metro de frente (energia {FAIXA_J[r['fj']]})",
+              f"- Energia: {br(r['j'], 0)} J por metro quadrado",
+              f"- Potência: {kw(r['pot'])} por metro de onda ({FAIXA_P[r['fp']]})",
               f"- Efeito do vento: {efeito(r['tipo'], r['v'])}",
               f"- Avaliação do dia: {VER[r['nv']].lower()}", ""]
     L += ["## Dia a dia", "", "| Dia | Onda | Período | Vento | Condição |", "| --- | --- | --- | --- | --- |"]
@@ -884,8 +894,9 @@ def llms(picos, ufs, agora):
          "- Swell: ondulação formada longe da costa, mais organizada. Onda de vento: gerada pelo vento local, com período curto.",
          "- Vento terral sopra da terra para o mar e, até 28 km/h, favorece a formação. Maral sopra do mar para a "
          "terra e deixa a superfície irregular. Lateral cruza a praia.",
-         "- Energia da onda, em joules por metro de frente: combina altura e período e indica a potência da onda. "
-         "Entre duas ondas de 1,5 m, a de 14 s tem quatro vezes a energia da de 7 s.",
+         "- Energia, em joules por metro quadrado de mar: mostra o tamanho do mar, só pela altura.",
+         "- Potência, em kW por metro de onda: considera altura e período. Com a mesma altura, 14 s tem o "
+         "dobro da potência de 7 s.",
          "- A condição de cada dia tem quatro níveis: ruim, regular, boa e muito boa. Mede a qualidade para o surfe, não a segurança.",
          "- Até o 5º dia a previsão é mais confiável. Do 6º ao 10º é tendência. Depois disso a confiança é baixa.", "",
          "## De onde vêm os dados", "",
