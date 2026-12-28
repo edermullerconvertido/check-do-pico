@@ -379,7 +379,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div><h3>De onde vem</h3><div class="bus"><svg viewBox="-100 -100 200 200" id="bussola" role="img"></svg><div class="vem" id="vem"></div></div></div>
 <div><h3 id="h-parte">Swell ou vento?</h3><div id="parte"></div></div>
 <div><h3>Vento</h3><div id="vento"></div></div>
-<div class="enx"><h3>Energia da onda</h3><div id="energia"></div></div>
+<div class="enx"><h3>Energia e potência</h3><div id="energia"></div></div>
 <div class="tri" id="tri"></div>
 </section>
 
@@ -424,7 +424,7 @@ footer .lg{font-size:26px}footer .lg svg{width:54px;height:46px}
 <div>
 <details><summary>Swell, onda de vento ou misto</summary><div><p>Swell é a ondulação formada longe da costa, que chega mais organizada e com período maior. Onda de vento é gerada pelo vento local: tem período curto, menos potência e formação irregular.</p><p>A regra do site: é swell quando o período passa de 7 s e a vaga do vento local tem menos da metade da energia. Com período de até 7 s, ou de 8 s dominado pela vaga, é onda de vento. É misto quando o período é de 9 s ou mais, mas a vaga tem metade da energia ou mais.</p></div></details>
 <details><summary>Terral, maral e lateral</summary><div><p>Terral sopra da terra para o mar: até 28 km/h favorece a formação e deixa a parede lisa, acima disso segura a onda e dificulta a entrada. Maral sopra do mar para a terra e deixa a superfície irregular. Lateral cruza a praia e tem efeito intermediário.</p><p>O tipo usa a orientação aproximada de cada praia, estimada para este site. Uma praia vizinha virada para outro lado pode mudar de tipo.</p></div></details>
-<details><summary>Como a condição do mar é classificada</summary><div><p>É uma nota do próprio site, de 0 a 10. Conta até 6 pontos pela energia da onda (altura e período), até 2 pelo período acima de 6 s e de 2 a menos 2 pelo vento. Vento de até 9 km/h ganha sempre os 2 pontos.</p><p>De 7 para cima: condição muito boa. De 5,5 a 6,9: condição boa. De 4 a 5,4: condição regular. Abaixo de 4: condição ruim.</p><p>A classificação mede a qualidade do mar para o surfe, não a segurança. Um mar de energia muito alta pode ter condição muito boa e exigir experiência.</p><p>O site também olha se a costa deixa a ondulação entrar na praia. Quando ela entra de lado, a nota perde 1 ponto. Em praia protegida daquela direção, perde 3.</p></div></details>
+<details><summary>Como a condição do mar é classificada</summary><div><p>É uma nota do próprio site, de 0 a 10. Conta até 6 pontos pela potência da onda (altura e período), até 2 pelo período acima de 6 s e de 2 a menos 2 pelo vento. Vento de até 9 km/h ganha sempre os 2 pontos.</p><p>De 7 para cima: condição muito boa. De 5,5 a 6,9: condição boa. De 4 a 5,4: condição regular. Abaixo de 4: condição ruim.</p><p>A classificação mede a qualidade do mar para o surfe, não a segurança. Um mar de potência muito alta pode ter condição muito boa e exigir experiência.</p><p>O site também olha se a costa deixa a ondulação entrar na praia. Quando ela entra de lado, a nota perde 1 ponto. Em praia protegida daquela direção, perde 3.</p></div></details>
 <details><summary>Altura da onda e confiança</summary><div><p>A altura é a de mar aberto em frente à praia. Na hora de quebrar, ela pode ficar maior ou menor conforme o fundo.</p><p>Até o 5º dia a previsão é mais confiável e serve para planejar. Do 6º ao 10º é tendência. Depois disso a confiança é baixa.</p></div></details>
 <details><summary>De onde vêm os dados</summary><div><p>Onda, vento, pressão e água vêm dos modelos GFS-Wave e GFS, da <a href="https://www.noaa.gov/" target="_blank" rel="noopener">NOAA</a>, que são de domínio público. O modelo europeu vem dos dados abertos do <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF</a> (CC BY 4.0). O site calcula em cima desses dados: converte o vento para km/h, escolhe o ponto de mar de cada praia e dá a nota. Nem a NOAA nem o ECMWF revisam ou endossam o resultado.</p><p>São duas leituras por dia, 9h e 15h no horário de Brasília. Cada praia usa o ponto de mar aberto mais próximo.</p><p>A posição e a orientação das praias vêm do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, com apoio da base pública <a href="https://github.com/scgm11/surf-dawn-data" target="_blank" rel="noopener">Surf Dawn</a>. Parte delas tem posição aproximada.</p></div></details>
 </div></div></footer>
@@ -489,16 +489,17 @@ const dist = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.
 const entra = (p, dir) => { const v = (k) => +p.ab[(k + 18) % 18], k = Math.round(dir / 20) % 18; return v(k) === 2 ? 2 : v(k - 1) === 2 || v(k + 1) === 2 ? 1 : 0; };
 const DIAS = PREV.dias, MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const D = DIAS.map((iso, i) => { const [a, m, d] = iso.split('-').map(Number), t = new Date(a, m - 1, d); return {i, iso, d, m, w: SEM[t.getDay()], wl: SEMANA[t.getDay()], mes: MES[m - 1], t}; });
-/* Energia da onda: altura e periodo num numero so, em joules por metro de frente de onda.
-   E = (rho*g/16) * Hs^2 * L, com L = g*T^2/(2*pi) (mar aberto), rho 1025, g 9,81. Da 980 * H^2 * T^2.
-   O numero vem arredondado: previsao de onda nao tem precisao de joule. */
-const FAIXA_J = ['muito baixa', 'baixa', 'moderada', 'alta', 'muito alta'];
-const LIM_J = [1e5, 3e5, 8e5, 2e6], JMAX = 25e5;
-const energia = (H, T) => { const j = 980 * H * H * T * T; return j < 1e5 ? Math.round(j / 100) * 100 : Math.round(j / 1e3) * 1e3; };
-const faixaJ = (j) => LIM_J.filter((t) => j >= t).length;
-const larJ = (j) => (Math.sqrt(Math.min(j, JMAX) / JMAX) * 100).toFixed(1);
-/* numero grande em escala curta, para o eixo e a regua: 15.700, 300 mil, 2,4 mi */
-const curto = (j) => j >= 1e6 ? br(j / 1e6, j % 1e6 ? 1 : 0) + '\u00a0mi' : j >= 1e4 ? br(j / 1e3, 0) + '\u00a0mil' : br(j, 0);
+/* Energia e potencia, na mesma regua dos sites de previsao:
+   energia E = rho*g*Hs^2/16, em joules por metro quadrado de mar (so a altura), rho 1025, g 9,81: 628 * H^2.
+   potencia P = rho*g^2*Hs^2*T/(64*pi), em kW por metro de onda (altura e periodo): 0,49 * H^2 * T.
+   A faixa (muito baixa a muito alta) sai da potencia. O seo.py tem a mesma conta. */
+const FAIXA_P = ['muito baixa', 'baixa', 'moderada', 'alta', 'muito alta'];
+const LIM_P = [5, 15, 30, 45], PMAX = 50;
+const energia = (H) => Math.round(628 * H * H / 10) * 10;
+const potencia = (H, T) => .49 * H * H * T;
+const faixaP = (w) => LIM_P.filter((t) => w >= t).length;
+const larP = (w) => (Math.min(w, PMAX) / PMAX * 100).toFixed(1);
+const kw = (w) => br(w, w < 9.95 ? 1 : 0) + '\u00a0kW';
 const lerei = (p, v) => {
   const [dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, nos, raj, wdir, hpa, eH, eT] = v;
   const dif = Math.abs((((wdir - p.frente + 180) % 360) + 360) % 360 - 180);
@@ -506,10 +507,10 @@ const lerei = (p, v) => {
   const pv = nos <= 5 ? 2 : tipo === 'terral' ? (nos <= 15 ? 2 : .5) : tipo === 'lateral' ? (nos <= 10 ? .5 : -.5) : (nos <= 10 ? -.5 : -2);
   const en = entra(p, dir);
   const nota = Math.round(10 * Math.max(0, Math.min(10, Math.min(6, 1.5 * Math.sqrt(H * H * T)) + Math.max(0, Math.min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10;
-  const j = energia(H, T);
+  const j = energia(H), pot = potencia(H, T);
   const parte = ((vH ?? 0) / H) ** 2;
   const origem = T <= 7 || (T === 8 && parte >= .5) ? 'vento' : parte >= .5 ? 'misto' : 'swell';
-  return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, j, fj: faixaJ(j), nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
+  return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, j, pot, fp: faixaP(pot), nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
 };
 const L = {}; for (const p of COM) for (const v of PREV.leituras[p.pt.i]) { const r = lerei(p, v); L[p.id + r.dia + '_' + r.hora] = r; }
 /* leituras de hoje que ja passaram saem da conta */
@@ -638,10 +639,10 @@ const pintaPico = () => {
   $('#p-nome').textContent = p.n; $('#cidade').textContent = p.mun + ', ' + p.est; $('#quando').textContent = nomeDia(d);
   $('#fav').setAttribute('aria-pressed', guardado('meu') === p.id);
   $('#p-alt').innerHTML = br(r.H) + '<small>m</small>';
-  $('#p-en').innerHTML = `${br(r.j, 0)} J<u>,\u00a0energia ${FAIXA_J[r.fj]}</u>`;
-  $('#p-en').setAttribute('aria-label', `Energia da onda: ${br(r.j, 0)} joules, ${FAIXA_J[r.fj]}`);
+  $('#p-en').innerHTML = `${br(r.j, 0)}\u00a0J<u>\u00a0·\u00a0${kw(r.pot)}, potência ${FAIXA_P[r.fp]}</u>`;
+  $('#p-en').setAttribute('aria-label', `Energia de ${br(r.j, 0)} joules e potência de ${kw(r.pot)}, ${FAIXA_P[r.fp]}`);
   $('#p-selo').outerHTML = `<span class="selo v${r.nv}" id="p-selo">${marca(r.nv)}${VER[r.nv]}</span>`;
-  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo} de ${r.v} km/h: ${efeito(r.tipo, r.v)}. ${ENTRA[r.en]}${r.fj === 4 && r.en ? ' Energia muito alta: mar para surfista experiente.' : ''}`;
+  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo} de ${r.v} km/h: ${efeito(r.tipo, r.v)}. ${ENTRA[r.en]}${r.fp === 4 && r.en ? ' Potência muito alta: mar para surfista experiente.' : ''}`;
   $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
   $('#desenho').setAttribute('aria-label', `Desenho em escala: onda de ${br(r.H)} metros, ${corpo(r.H)} de uma pessoa de 1,70 m`);
   const rola = $('#faixa').scrollLeft, trocou = $('#faixa').dataset.p !== p.id, foco = document.activeElement?.closest?.('#faixa');
@@ -662,15 +663,14 @@ const pintaPico = () => {
   $('#parte').innerHTML = (cp.sH == null ? '' : barra(cp.vH == null && cp.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', cp.sH, cp.sT, cp.sDir, cp.vH == null && cp.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (cp.vH == null ? '' : barra('Vaga do vento', cp.vH, cp.vT, cp.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
   const TV = {terral: 'Terral, da terra para o mar', maral: 'Maral, do mar para a terra', lateral: 'Lateral, cruzando a praia'};
   $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}: ${efeito(r.tipo, r.v)}.</p>`;
-  const marca3 = [3e5, 8e5, 2e6];
-  $('#energia').innerHTML = `<div class="ven"><b class="num">${br(r.j, 0)}</b><span>J<br>Energia ${FAIXA_J[r.fj]}</span></div>`
-    + `<div class="enb"><i style="width:${larJ(r.j)}%;background:${FUNDO[r.origem]}"></i>${marca3.map((t) => `<u style="left:${larJ(t)}%"></u>`).join('')}</div>`
-    + `<div class="enm num"><span>0</span>${marca3.map((t) => `<span style="left:${larJ(t)}%">${curto(t)}</span>`).join('')}</div>`
-    + `<p class="nota">A energia combina altura e per\u00edodo e indica a pot\u00eancia da onda. Duas ondas de 1,5 m podem ser muito diferentes: a de 14 s tem quatro vezes a energia da de 7 s e quebra com mais pot\u00eancia. Compare este valor com o de dias que voc\u00ea j\u00e1 surfou neste pico.</p>`;
+  $('#energia').innerHTML = `<div class="ven"><b class="num">${br(r.j, 0)}</b><span>J<br>${kw(r.pot)}, potência ${FAIXA_P[r.fp]}</span></div>`
+    + `<div class="enb"><i style="width:${larP(r.pot)}%;background:${FUNDO[r.origem]}"></i>${LIM_P.map((t) => `<u style="left:${larP(t)}%"></u>`).join('')}</div>`
+    + `<div class="enm num"><span>0</span>${LIM_P.map((t) => `<span style="left:${larP(t)}%">${t}${t === 45 ? ' kW' : ''}</span>`).join('')}</div>`
+    + `<p class="nota">A energia, em joules por metro quadrado, mostra o tamanho do mar. A potência, em kW por metro de onda, considera também o período e indica a força da onda: com a mesma altura, 14 s tem o dobro da potência de 7 s. Compare com os dias que você já surfou neste pico.</p>`;
   const ant = cp.hora === 15 ? le(p.id, cp.dia, 9) : le(p.id, cp.dia - 1, 9), dp = ant ? cp.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, cp.dia, h)).find((q) => q?.eH != null);
   $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra é suficiente.' : p.pt.agua >= 21 ? 'Short john recomendado.' : p.pt.agua >= 17 ? 'Long john recomendado.' : 'Long john espesso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${cp.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (cp.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - cp.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos divergem: confiança menor.') : 'para este pico ou dia'}</span></div>`;
   $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a>');
-  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. ${VER[r.nv]}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Energia ${FAIXA_J[r.fj]} (${br(r.j, 0)} J). Vento ${r.v} km/h ${r.tipo}: ${efeito(r.tipo, r.v)}. ${location.origin + location.pathname}#${p.id}`);
+  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. ${VER[r.nv]}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Energia ${br(r.j, 0)} J, potência ${kw(r.pot).replace('\u00a0', ' ')} (${FAIXA_P[r.fp]}). Vento ${r.v} km/h ${r.tipo}: ${efeito(r.tipo, r.v)}. ${location.origin + location.pathname}#${p.id}`);
   const tops = D.filter((q) => q.i >= ini && q.i < fim()).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
   $('#t3').textContent = 'Melhores condições em ' + p.n;
   $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Tendência, ainda pode mudar.' : 'Baixa confiança pela distância.'}</span></button></li>`).join('');
@@ -687,22 +687,20 @@ const pintaHoras = () => {
   const d0 = HORAS[p.pt.i], luz = sol(p.lat, p.lon, D[st.dia]), claro = (h) => !luz || (h > luz[0] - 1 && h < luz[1] + 1);
   $('#hh-luz').innerHTML = luz ? `<span>Amanhece <b>${hhmm(luz[0])}</b></span><span>Escurece <b>${hhmm(luz[1])}</b></span>` : '';
   /* a escala e a mesma em todos os dias deste pico: trocar de dia da para comparar de olho */
-  let tE = 1e4, tV = 25;
-  for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tE = Math.max(tE, energia(x[2], x[4])); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
-  const pE = 10 ** Math.floor(Math.log10(tE) - 1); tE = Math.ceil(tE / pE) * pE; tV = Math.ceil(tV / 10) * 10;
+  let tE = 500, tV = 25;
+  for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tE = Math.max(tE, energia(x[2])); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
+  tE = Math.ceil(tE / 500) * 500; tV = Math.ceil(tV / 10) * 10;
   const r = rs.find((x) => x.hora === st.hora) ?? rs[0], alvo = (x) => x.hora === r.hora, alt = (v, t) => Math.max(2, Math.min(100, v / t * 100));
-  /* barra da onda pela raiz da energia: a energia vai com o quadrado da altura e do periodo, e numa escala reta o dia fraco sumiria. O eixo marca o valor de cada altura. */
-  const altE = (j) => Math.max(2, Math.min(100, Math.sqrt(j / tE) * 100));
   const ag = st.dia === hoje ? (agora.getHours() + agora.getMinutes() / 60 - rs[0].hora) / (PREV.passo * rs.length) * 100 + 50 / rs.length : -1;
   const linha = ag >= 0 && ag <= 100 ? `<i class="gnow" style="left:${ag.toFixed(1)}%"><b>agora</b></i>` : '';
   const col = (x, meio, rot) => `<button type="button" class="gcol${claro(x.hora) ? '' : ' gnoite'}" data-hh="${x.hora}" aria-pressed="${alvo(x)}" aria-label="${rot}">${meio}<span class="ghr num">${x.hora}h</span></button>`;
-  $('#hh-onda').innerHTML = rs.map((x) => col(x, `<span class="gba"><i style="height:${altE(x.j)}%;background:${FUNDO[x.origem]}"></i></span>${setaV(x.dir)}`,
-    `${x.hora}h: ${br(x.j, 0)} joules, onda de ${br(x.H)} metros, ${x.T} segundos, ${ORI[x.origem].toLowerCase()} de ${POR[ri(x.dir)]}`)).join('') + linha;
+  $('#hh-onda').innerHTML = rs.map((x) => col(x, `<span class="gba"><i style="height:${alt(x.j, tE)}%;background:${FUNDO[x.origem]}"></i></span>${setaV(x.dir)}`,
+    `${x.hora}h: ${br(x.j, 0)} joules, ${kw(x.pot)} de potência, onda de ${br(x.H)} metros, ${x.T} segundos, ${ORI[x.origem].toLowerCase()} de ${POR[ri(x.dir)]}`)).join('') + linha;
   $('#hh-vento').innerHTML = rs.map((x) => col(x, `<span class="gba">${x.raj == null ? '' : `<i class="graj" style="height:${alt(x.raj, tV)}%"></i>`}<i style="height:${alt(x.v, tV)}%;background:var(--laranja)"></i></span>${setaV(x.wdir)}`,
     `${x.hora}h: vento de ${x.v} km/h${x.raj == null ? '' : ', rajada de ' + x.raj + ' km/h'}, ${x.tipo}, de ${POR[ri(x.wdir)]}`)).join('') + linha;
-  $('#hh-e1').innerHTML = [curto(tE), curto(tE / 4), '0'].map((t) => `<span class="num">${t}</span>`).join('');
+  $('#hh-e1').innerHTML = [br(tE, 0), br(tE / 2, 0), '0'].map((t) => `<span class="num">${t}</span>`).join('');
   $('#hh-e2').innerHTML = [tV, tV / 2, 0].map((t) => `<span class="num">${t}</span>`).join('');
-  $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span class="num">${br(r.j, 0)} J</span><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
+  $('#hh-t1').innerHTML = `<b class="num">${br(r.j, 0)}<u> J</u></b><span class="num">${kw(r.pot)}</span><span class="num">${br(r.H)} m, ${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
   $('#hh-t2').innerHTML = `<b class="num">${r.v}<u> km/h</u></b>${r.raj == null ? '' : `<span class="num">rajada ${r.raj}</span>`}<em>${ROSA[ri(r.wdir)]}</em><span>${r.tipo}, ${r.hora}h</span>`;
   $('#hh-leg2').innerHTML = ['Vento', 'Rajada'].map((t, i) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${i ? 'var(--graj)' : 'var(--laranja)'}"/></svg>${t}</span>`).join('');
   $('#hh-nota').textContent = `O modelo lê o mar de ${PREV.passo} em ${PREV.passo} horas. Toque em um horário para ver a leitura completa.` + (st.dia - ini > 4 ? ' Com mais de 5 dias de antecedência, os horários ainda podem mudar.' : '');
