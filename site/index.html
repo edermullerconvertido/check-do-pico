@@ -481,7 +481,7 @@ const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], SEMANA = ['domin
 /* ---------- dados e regras ---------- */
 const EST = {AP: 'Amapá', PA: 'Pará', MA: 'Maranhão', PI: 'Piauí', CE: 'Ceará', RN: 'Rio Grande do Norte', PB: 'Paraíba', PE: 'Pernambuco', AL: 'Alagoas', SE: 'Sergipe', BA: 'Bahia', ES: 'Espírito Santo', RJ: 'Rio de Janeiro', SP: 'São Paulo', PR: 'Paraná', SC: 'Santa Catarina', RS: 'Rio Grande do Sul'};
 const PONTO = PREV.pontos.map(([lat, lon, agua], i) => ({i, lat, lon, agua}));
-const P = PRAIAS.map((q) => ({id: q.id, n: puro(q.nome), mun: puro(q.cidade), uf: q.uf, est: EST[q.uf], lat: q.lat, lon: q.lon, frente: q.olha ?? 90, ab: q.abertura || '2'.repeat(18), pt: PREV.praias[q.id] ? PONTO[PREV.praias[q.id][0]] : null, km: PREV.praias[q.id]?.[1], al: puro(q.apelidos || '')})).filter((q) => q.est);
+const P = PRAIAS.map((q) => ({id: q.id, n: puro(q.nome), mun: puro(q.cidade), uf: q.uf, est: EST[q.uf], lat: q.lat, lon: q.lon, frente: q.olha ?? 90, ab: q.abertura || '2'.repeat(18), fator: q.fator ?? 1, pt: PREV.praias[q.id] ? PONTO[PREV.praias[q.id][0]] : null, km: PREV.praias[q.id]?.[1], al: puro(q.apelidos || '')})).filter((q) => q.est);
 const PICO = Object.fromEntries(P.map((p) => [p.id, p])), COM = P.filter((p) => p.pt);
 const acha = (id) => PICO[id] ? id : null;
 const dist = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180));
@@ -499,16 +499,18 @@ const energia = (H) => Math.round(628 * H * H / 10) * 10;
 const potencia = (H, T) => .49 * H * H * T;
 const faixaP = (w) => LIM_P.filter((t) => w >= t).length;
 const larP = (w) => (Math.min(w, PMAX) / PMAX * 100).toFixed(1);
-const kw = (w) => br(w, w < 9.95 ? 1 : 0) + '\u00a0kW';
+const kw = (w) => br(w, w >= .05 && w < 9.95 ? 1 : 0) + '\u00a0kW';
+/* fator (no praias.json): quanto da onda de mar aberto chega a uma praia abrigada. 0.1 e 10%. Sem ele, vale a altura de mar aberto. */
 const lerei = (p, v) => {
-  const [dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, nos, raj, wdir, hpa, eH, eT] = v;
+  const [dia, hora, H0, dir, T, sH0, sDir, sT, vH0, vDir, vT, nos, raj, wdir, hpa, eH0, eT] = v;
+  const [H, sH, vH, eH] = [H0, sH0, vH0, eH0].map((x) => x == null || p.fator === 1 ? x : Math.round(x * p.fator * 10) / 10);
   const dif = Math.abs((((wdir - p.frente + 180) % 360) + 360) % 360 - 180);
   const tipo = dif >= 120 ? 'terral' : dif > 60 ? 'lateral' : 'maral';
   const pv = nos <= 5 ? 2 : tipo === 'terral' ? (nos <= 15 ? 2 : .5) : tipo === 'lateral' ? (nos <= 10 ? .5 : -.5) : (nos <= 10 ? -.5 : -2);
   const en = entra(p, dir);
   const nota = Math.round(10 * Math.max(0, Math.min(10, Math.min(6, 1.5 * Math.sqrt(H * H * T)) + Math.max(0, Math.min(2, (T - 6) / 3)) + pv - [3, 1, 0][en]))) / 10;
   const j = energia(H), pot = potencia(H, T);
-  const parte = ((vH ?? 0) / H) ** 2;
+  const parte = ((vH0 ?? 0) / H0) ** 2;
   const origem = T <= 7 || (T === 8 && parte >= .5) ? 'vento' : parte >= .5 ? 'misto' : 'swell';
   return {p, dia, hora, H, dir, T, sH, sDir, sT, vH, vDir, vT, v: kmh(nos), raj: raj == null ? null : kmh(raj), wdir, hpa, eH, eT, en, tipo, nota, origem, j, pot, fp: faixaP(pot), nv: nota >= 7 ? 3 : nota >= 5.5 ? 2 : nota >= 4 ? 1 : 0};
 };
@@ -642,7 +644,7 @@ const pintaPico = () => {
   $('#p-en').innerHTML = `${br(r.j, 0)}\u00a0J<u>\u00a0·\u00a0${kw(r.pot)}, potência ${FAIXA_P[r.fp]}</u>`;
   $('#p-en').setAttribute('aria-label', `Energia de ${br(r.j, 0)} joules e potência de ${kw(r.pot)}, ${FAIXA_P[r.fp]}`);
   $('#p-selo').outerHTML = `<span class="selo v${r.nv}" id="p-selo">${marca(r.nv)}${VER[r.nv]}</span>`;
-  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo} de ${r.v} km/h: ${efeito(r.tipo, r.v)}. ${ENTRA[r.en]}${r.fp === 4 && r.en ? ' Potência muito alta: mar para surfista experiente.' : ''}`;
+  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo} de ${r.v} km/h: ${efeito(r.tipo, r.v)}. ${p.fator < 1 ? 'Praia abrigada: a altura já desconta a perda até a areia.' : ENTRA[r.en]}${r.fp === 4 && r.en ? ' Potência muito alta: mar para surfista experiente.' : ''}`;
   $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
   $('#desenho').setAttribute('aria-label', `Desenho em escala: onda de ${br(r.H)} metros, ${corpo(r.H)} de uma pessoa de 1,70 m`);
   const rola = $('#faixa').scrollLeft, trocou = $('#faixa').dataset.p !== p.id, foco = document.activeElement?.closest?.('#faixa');
@@ -677,7 +679,7 @@ const pintaPico = () => {
   const per = COM.filter((q) => q !== p).map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 8), KM = new Map(per.map((x) => [x.q, x.km]));
   $('#o-tit').textContent = 'Condições perto de ' + p.n + ', ' + (rel(d.i) ?? d.wl);
   $('#outros').innerHTML = ordena(per.map((x) => x.q), st.dia, 'nota').map((q) => linha(q, KM.get(q.p))).join('');
-  $('#de').textContent = `Altura da onda em mar aberto, no ponto de previsão a ${p.km} km desta praia. O fundo altera o tamanho na arrebentação.`;
+  $('#de').textContent = p.fator < 1 ? `Altura estimada na praia: cerca de ${Math.round(p.fator * 100)}% da onda de mar aberto, porque a costa protege este pico. Ponto de previsão a ${p.km} km.` : `Altura da onda em mar aberto, no ponto de previsão a ${p.km} km desta praia. O fundo altera o tamanho na arrebentação.`;
   pintaHoras();
 };
 const pintaHoras = () => {
@@ -688,7 +690,7 @@ const pintaHoras = () => {
   $('#hh-luz').innerHTML = luz ? `<span>Amanhece <b>${hhmm(luz[0])}</b></span><span>Escurece <b>${hhmm(luz[1])}</b></span>` : '';
   /* a escala e a mesma em todos os dias deste pico: trocar de dia da para comparar de olho */
   let tE = 500, tV = 25;
-  for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tE = Math.max(tE, energia(x[2])); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
+  for (const x of d0.h) { const i = DIAS.indexOf(d0.d[x[0]]); if (i >= ini && i < fim()) { tE = Math.max(tE, energia(x[2] * p.fator)); tV = Math.max(tV, kmh(x[7] ?? x[6])); } }
   tE = Math.ceil(tE / 500) * 500; tV = Math.ceil(tV / 10) * 10;
   const r = rs.find((x) => x.hora === st.hora) ?? rs[0], alvo = (x) => x.hora === r.hora, alt = (v, t) => Math.max(2, Math.min(100, v / t * 100));
   const ag = st.dia === hoje ? (agora.getHours() + agora.getMinutes() / 60 - rs[0].hora) / (PREV.passo * rs.length) * 100 + 50 / rs.length : -1;
