@@ -53,7 +53,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <symbol id="estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5h-5.5V14h-5v5.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Olhando o mar...</p></div>
+<div id="carga" style="position:fixed;inset:0;z-index:50;background:#06618f;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:17px;font-weight:600"><style>#carga svg{width:120px;height:103px}#carga button{margin-top:14px;height:48px;padding:0 24px;border-radius:24px;background:#ff7a2f;color:#04293d;font-weight:700}</style><svg role="img" aria-label="Check do Pico"><use href="#marca"/></svg><p>Carregando a previsão...</p></div>
 <!-- CADASTRO E LOGIN: o site fica turvo ate a pessoa criar a conta ou entrar. As contas ficam no banco do painel (pasta painel).
      Quem toca em "Nao quero me cadastrar" entra, mas so ve os primeiros dias. O numero de dias fica em DIAS_LIVRES, la embaixo. -->
 <style>
@@ -79,11 +79,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 </style>
 <div class="porta" id="porta" role="dialog" aria-modal="true" aria-labelledby="porta-t">
 <div aria-live="polite"><div class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</div>
-<h2 id="porta-t"><span>Cadastre-se</span> <span class="pq">e veja o mar</span><span class="gd">e veja se vai dar onda</span></h2>
-<p id="porta-p"><span class="gd">Leva menos de um minuto e libera a previsão completa de 512 praias.</span></p></div>
+<h2 id="porta-t"><span>Cadastre-se</span> <span class="pq">e veja a previsão</span><span class="gd">e veja a previsão completa</span></h2>
+<p id="porta-p"><span class="gd">O cadastro leva menos de um minuto e libera todos os dias de previsão em 512 praias.</span></p></div>
 <div>
 <form id="f-novo"><label>Nome<input name="nome" autocomplete="name" required maxlength="120"></label><label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Crie uma senha <small>8 caracteres ou mais</small><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"></label><label class="m">WhatsApp<input name="telefone" type="tel" autocomplete="tel" maxlength="40"></label><label class="m">Pico que mais surfa<input name="pico" maxlength="120"></label><label class="m">Cidade<input name="cidade" autocomplete="address-level2" maxlength="80"></label><label class="m">Estado<input name="estado" autocomplete="address-level1" maxlength="40"></label><p class="er" role="alert"></p><button>Criar meu acesso</button><p style="font-weight:500;font-size:14px;text-align:center">Ao criar seu acesso, você confirma que leu a <a href="politica-de-privacidade" target="_blank">Política de Privacidade</a>.</p><button type="button" data-tela="f-entra">Já tenho cadastro</button></form>
-<form id="f-entra" hidden><label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="160"></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required maxlength="100"></label><p class="er" role="alert"></p><button>Entrar</button><button type="button" data-tela="f-novo">Quero me cadastrar</button><p style="font-weight:500;text-align:center;padding-bottom:8px">Esqueceu a senha? Chame a gente no <a href="https://www.instagram.com/checkdopico/" target="_blank" rel="noopener">Instagram</a>.</p></form>
+<form id="f-entra" hidden><label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="160"></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required maxlength="100"></label><p class="er" role="alert"></p><button>Entrar</button><button type="button" data-tela="f-novo">Quero me cadastrar</button><p style="font-weight:500;text-align:center;padding-bottom:8px">Esqueceu a senha? Fale conosco pelo <a href="https://www.instagram.com/checkdopico/" target="_blank" rel="noopener">Instagram</a>.</p></form>
 <form id="f-nova" hidden><p id="de-quem"></p><label>Nova senha <small>8 caracteres ou mais</small><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"></label><p class="er" role="alert"></p><button>Salvar e entrar</button></form>
 <button class="sem" id="porta-sem" type="button"><b>Não quero me cadastrar</b><small>Ver só 5 dias de previsão</small></button></div>
 </div>
@@ -98,7 +98,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
     if (feito) return; feito = true;
     setTimeout(() => { porta.classList.add('sai'); setTimeout(() => { raiz.classList.remove('trava'); porta.remove(); scrollTo(0, 0); resto().forEach((e) => { e.inert = false; }); dispatchEvent(new Event('cdp-abriu')); }, 350); }, espera);
   };
-  const TIT = {'f-novo': 'Crie seu acesso e veja se vai dar onda', 'f-entra': 'Entre e veja o mar', 'f-nova': 'Crie sua nova senha'};
+  const TIT = {'f-novo': 'Crie seu acesso e veja a previsão completa', 'f-entra': 'Entre e veja a previsão', 'f-nova': 'Crie sua nova senha'};
   const tela = (id) => { for (const k in TIT) $(k).hidden = k !== id; if (id !== 'f-novo') { $('porta-t').textContent = TIT[id]; $('porta-p').textContent = id === 'f-entra' ? 'O mesmo login vale no celular e no computador.' : ''; } else { $('porta-t').textContent = TIT[id]; $('porta-p').textContent = ''; } scrollTo(0, 0); };
   porta.querySelectorAll('[data-tela]').forEach((b) => { b.onclick = () => { const de = b.form.elements.email?.value; tela(b.dataset.tela); const c = $(b.dataset.tela).elements.email; if (de) c.value = de; c.focus(); }; });
   /* a senha vira uma chave aqui no aparelho; ela mesma nunca sai daqui */
@@ -108,7 +108,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
   const entra = (passe, novo) => {
     window.cdpCadastro = true; try { localStorage.setItem('cdp-passe', passe); localStorage.setItem('cdp-cadastro', new Date().toISOString()); } catch {}
     if (novo) (window.dataLayer = window.dataLayer || []).push({event: 'cadastro_concluido', formulario: 'site'}); /* conversao para o Tag Manager */
-    $('porta-t').textContent = novo ? 'Cadastro feito. Bora ver o mar!' : 'Bora ver o mar!'; $('porta-p').textContent = ''; $('porta-sem').hidden = true; scrollTo(0, 0); abre(novo ? 1200 : 300);
+    $('porta-t').textContent = novo ? 'Cadastro concluído. Abrindo a previsão.' : 'Abrindo a previsão.'; $('porta-p').textContent = ''; $('porta-sem').hidden = true; scrollTo(0, 0); abre(novo ? 1200 : 300);
   };
   const liga = (id, faz2) => { const f = $(id); f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'), er = f.querySelector('.er'), t = b.textContent; er.textContent = ''; b.disabled = true; b.textContent = 'Só um instante...'; try { await faz2(Object.fromEntries(new FormData(f))); } catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = t; } }; };
   liga('f-novo', async ({senha, ...d}) => entra((await pede('cadastrar', {...d, k: await faz(d.email, senha)})).passe, true));
@@ -163,7 +163,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div id="inicio" hidden>
 <section class="hero"><canvas data-cena="inicio" aria-hidden="true"></canvas><div class="w">
 <h1>Vai dar onda?</h1>
-<p class="sub">Busque a sua praia pelo nome e veja onda, swell, vento e água, dia a dia até <span id="ate"></span>.</p>
+<p class="sub">Busque a sua praia pelo nome e veja altura, período, energia, vento e a condição do mar, dia a dia até <span id="ate"></span>.</p>
 <button class="campo" type="button" data-busca><svg aria-hidden="true"><use href="#lupa"/></svg><span>Nome da praia</span><b>Buscar</b></button>
 <p id="cont"></p>
 <div class="atalhos" id="atalhos"></div>
@@ -248,7 +248,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 @media(min-width:900px){.melhor .cab{grid-template-columns:1fr auto auto;align-items:center;gap:16px 32px}.melhor .cab .rola{grid-column:1/-1}.duas{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:stretch}.mapa{margin:8px calc(max(16px,(100vw - 1200px)/2)*-1) 0 0}.lista button{grid-template-columns:72px minmax(0,1fr) auto auto}.lista svg.o{width:72px;height:52px}}
 </style>
 <section class="w melhor" id="comparar">
-<div class="cab"><h2>Onde está melhor</h2><label class="sel">Estado<select id="uf"></select></label><div class="ordem" id="ordem"><button type="button" data-o="nota">Melhor mar</button><button type="button" data-o="onda">Maior onda</button><button type="button" data-o="vento">Menos vento</button></div><div class="rola" id="dias-inicio"></div></div>
+<div class="cab"><h2>Melhores condições</h2><label class="sel">Estado<select id="uf"></select></label><div class="ordem" id="ordem"><button type="button" data-o="nota">Condição</button><button type="button" data-o="onda">Maior onda</button><button type="button" data-o="vento">Menos vento</button></div><div class="rola" id="dias-inicio"></div></div>
 <div class="duas"><div><ol class="lista" id="lista"></ol><button type="button" id="mais" hidden></button><p class="nota" id="rep" style="margin-top:14px" hidden>Praias vizinhas podem dividir o mesmo ponto de previsão, por isso a altura se repete. O que muda de uma para outra é a orientação: se a ondulação entra e se o vento é terral ou maral.</p><p class="leg" data-legenda></p></div><div class="mapa" id="mapa"></div></div>
 </section>
 </div>
@@ -266,7 +266,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .selo.v3{background:var(--sol)}.selo.v3 i{background:#04293d}.selo.v3 svg{stroke:#fff}.selo.v2 i{background:#0b7fb0}.selo.v2 svg{stroke:#fff}.selo.v1 i,.selo.v0 i{box-shadow:inset 0 0 0 2px #48697a}.selo.v1 svg,.selo.v0 svg{stroke:#48697a}
 .enr{display:inline-flex;align-items:center;height:40px;border-radius:20px;padding:0 16px;background:#04293dad;box-shadow:inset 0 0 0 1.5px #ffffff4d;font-weight:800;font-size:16px;white-space:nowrap}
 .enr u{text-decoration:none;font-weight:600}
-#frase{margin-top:16px;font-size:17px;line-height:1.4;max-width:25em;font-weight:500}
+#frase{margin-top:16px;font-size:16px;line-height:1.4;width:fit-content;max-width:34em;font-weight:500;background:#04293dc4;border-radius:14px;padding:10px 14px}
 .turno{margin-top:auto;align-self:center;display:flex;background:#04293de0;border-radius:26px;padding:4px}
 .turno button{height:44px;padding:0 20px;border-radius:22px;font-weight:600}.turno [aria-pressed=true]{background:#fff;color:#04293d}
 .aviso{position:relative;background:var(--areia);color:#4a2205;font-weight:600}.aviso p{padding-block:10px}
@@ -343,8 +343,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <section class="w hh" id="hh" hidden>
 <div class="cab"><h2>Hora a hora</h2><p class="gluz" id="hh-luz"></p></div>
 <div class="gcards">
-<div class="gcard"><h3>Força da onda, em joules</h3><div class="gtop" id="hh-t1"></div><div class="gbox"><div class="geixo" id="hh-e1"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-onda"></div></div></div></div>
-<div class="gcard"><h3>Força do vento, em km/h</h3><div class="gtop" id="hh-t2"></div><div class="gbox"><div class="geixo" id="hh-e2"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-vento"></div></div></div><p class="leg" id="hh-leg2"></p></div>
+<div class="gcard"><h3>Energia da onda, em joules</h3><div class="gtop" id="hh-t1"></div><div class="gbox"><div class="geixo" id="hh-e1"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-onda"></div></div></div></div>
+<div class="gcard"><h3>Velocidade do vento, em km/h</h3><div class="gtop" id="hh-t2"></div><div class="gbox"><div class="geixo" id="hh-e2"></div><div class="gcx"><div class="glin"></div><div class="gcols" id="hh-vento"></div></div></div><p class="leg" id="hh-leg2"></p></div>
 </div>
 <p class="nota" id="hh-nota" style="margin-top:14px"></p>
 </section>
@@ -422,10 +422,10 @@ footer .lg{font-size:26px}footer .lg svg{width:54px;height:46px}
 <footer><div class="w g">
 <div><p class="lg"><svg aria-hidden="true"><use href="#marca"/></svg>Check do Pico</p><a class="ig" href="https://www.instagram.com/checkdopico/" target="_blank" rel="noopener" aria-label="Instagram do Check do Pico, @checkdopico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>@checkdopico</a><p><a href="previsao-de-ondas/" style="display:inline-block;padding:10px 0">Previsão de ondas, pico por pico</a> · <a href="politica-de-privacidade" style="display:inline-block;padding:10px 0">Política de Privacidade</a></p><p style="margin-top:8px;max-width:34em" id="lido"></p><p style="margin-top:12px;max-width:34em">Antes de entrar, olhe o mar de verdade e confira os avisos da Marinha do Brasil.</p></div>
 <div>
-<details><summary>Swell, onda de vento ou misto</summary><div><p>Swell é a ondulação formada longe, que chega mais organizada e com período maior. Onda de vento é curta, feita por vento de perto.</p><p>A regra do site: é swell quando o período passa de 7 s e a vaga do vento local tem menos da metade da energia. Com período de até 7 s, ou de 8 s dominado pela vaga, é onda de vento. É misto quando o período é de 9 s ou mais, mas a vaga tem metade da energia ou mais.</p></div></details>
-<details><summary>Terral, maral e lateral</summary><div><p>Terral sopra da terra para o mar e deixa a onda lisa. Maral sopra do mar para a terra e mexe a onda. Lateral cruza a praia.</p><p>O tipo usa a orientação aproximada de cada praia, estimada para este site. Uma praia vizinha virada para outro lado pode mudar de tipo.</p></div></details>
-<details><summary>O que quer dizer cada check</summary><div><p>É uma nota do próprio site, de 0 a 10. Conta até 6 pontos pela energia da onda (altura e período), até 2 pelo período acima de 6 s e de 2 a menos 2 pelo vento. Vento de até 9 km/h ganha sempre os 2 pontos.</p><p>De 7 para cima: vale a queda. De 5,5 a 6,9: dá pra surfar. De 4 a 5,4: fraquinho. Abaixo de 4: melhor esperar.</p><p>O site também olha se a costa deixa a ondulação entrar na praia. Entrando de lado, tira 1 ponto. Em praia abrigada daquela direção, tira 3.</p></div></details>
-<details><summary>Altura da onda e confiança</summary><div><p>A altura é a de mar aberto em frente à praia. Na hora de quebrar, ela pode ficar maior ou menor conforme o fundo.</p><p>Até o 5º dia dá pra planejar. Do 6º ao 10º é tendência. Daí em diante serve só como indicação.</p></div></details>
+<details><summary>Swell, onda de vento ou misto</summary><div><p>Swell é a ondulação formada longe da costa, que chega mais organizada e com período maior. Onda de vento é gerada pelo vento local: tem período curto, menos potência e formação irregular.</p><p>A regra do site: é swell quando o período passa de 7 s e a vaga do vento local tem menos da metade da energia. Com período de até 7 s, ou de 8 s dominado pela vaga, é onda de vento. É misto quando o período é de 9 s ou mais, mas a vaga tem metade da energia ou mais.</p></div></details>
+<details><summary>Terral, maral e lateral</summary><div><p>Terral sopra da terra para o mar: até 28 km/h favorece a formação e deixa a parede lisa, acima disso segura a onda e dificulta a entrada. Maral sopra do mar para a terra e deixa a superfície irregular. Lateral cruza a praia e tem efeito intermediário.</p><p>O tipo usa a orientação aproximada de cada praia, estimada para este site. Uma praia vizinha virada para outro lado pode mudar de tipo.</p></div></details>
+<details><summary>Como a condição do mar é classificada</summary><div><p>É uma nota do próprio site, de 0 a 10. Conta até 6 pontos pela energia da onda (altura e período), até 2 pelo período acima de 6 s e de 2 a menos 2 pelo vento. Vento de até 9 km/h ganha sempre os 2 pontos.</p><p>De 7 para cima: condição muito boa. De 5,5 a 6,9: condição boa. De 4 a 5,4: condição regular. Abaixo de 4: condição ruim.</p><p>A classificação mede a qualidade do mar para o surfe, não a segurança. Um mar de energia muito alta pode ter condição muito boa e exigir experiência.</p><p>O site também olha se a costa deixa a ondulação entrar na praia. Quando ela entra de lado, a nota perde 1 ponto. Em praia protegida daquela direção, perde 3.</p></div></details>
+<details><summary>Altura da onda e confiança</summary><div><p>A altura é a de mar aberto em frente à praia. Na hora de quebrar, ela pode ficar maior ou menor conforme o fundo.</p><p>Até o 5º dia a previsão é mais confiável e serve para planejar. Do 6º ao 10º é tendência. Depois disso a confiança é baixa.</p></div></details>
 <details><summary>De onde vêm os dados</summary><div><p>Onda, vento, pressão e água vêm dos modelos GFS-Wave e GFS, da <a href="https://www.noaa.gov/" target="_blank" rel="noopener">NOAA</a>, que são de domínio público. O modelo europeu vem dos dados abertos do <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF</a> (CC BY 4.0). O site calcula em cima desses dados: converte o vento para km/h, escolhe o ponto de mar de cada praia e dá a nota. Nem a NOAA nem o ECMWF revisam ou endossam o resultado.</p><p>São duas leituras por dia, 9h e 15h no horário de Brasília. Cada praia usa o ponto de mar aberto mais próximo.</p><p>A posição e a orientação das praias vêm do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, com apoio da base pública <a href="https://github.com/scgm11/surf-dawn-data" target="_blank" rel="noopener">Surf Dawn</a>. Parte delas tem posição aproximada.</p></div></details>
 </div></div></footer>
 </main>
@@ -465,7 +465,7 @@ try {
   [PREV, PRAIAS] = await Promise.all([pega('dados/previsao.json'), pega('praias.json')]);
 } catch (e) {
   console.error(e);
-  document.querySelector('#carga p').innerHTML = 'Não deu para carregar a previsão agora.<br><button type="button">Tentar de novo</button>';
+  document.querySelector('#carga p').innerHTML = 'Não foi possível carregar a previsão agora.<br><button type="button">Tentar de novo</button>';
   document.querySelector('#carga button').onclick = () => location.reload();
   return;
 }
@@ -492,7 +492,7 @@ const D = DIAS.map((iso, i) => { const [a, m, d] = iso.split('-').map(Number), t
 /* Energia da onda: altura e periodo num numero so, em joules por metro de frente de onda.
    E = (rho*g/16) * Hs^2 * L, com L = g*T^2/(2*pi) (mar aberto), rho 1025, g 9,81. Da 980 * H^2 * T^2.
    O numero vem arredondado: previsao de onda nao tem precisao de joule. */
-const FAIXA_J = ['molinho', 'pouca força', 'força média', 'onda forte', 'mar pesado'];
+const FAIXA_J = ['muito baixa', 'baixa', 'moderada', 'alta', 'muito alta'];
 const LIM_J = [1e5, 3e5, 8e5, 2e6], JMAX = 25e5;
 const energia = (H, T) => { const j = 980 * H * H * T * T; return j < 1e5 ? Math.round(j / 100) * 100 : Math.round(j / 1e3) * 1e3; };
 const faixaJ = (j) => LIM_J.filter((t) => j >= t).length;
@@ -544,12 +544,15 @@ const sol = (lat, lon, d) => {
 };
 const hhmm = (h) => Math.floor(h) + 'h' + String(Math.round((h % 1) * 60)).padStart(2, '0');
 const FUNDO = {swell: 'var(--azul)', vento: 'var(--laranja)', misto: 'repeating-linear-gradient(45deg,var(--azul) 0 3px,var(--laranja) 3px 6px)'};
-const VER = ['Melhor esperar', 'Fraquinho', 'Dá pra surfar', 'Vale a queda'];
+const VER = ['Condição ruim', 'Condição regular', 'Condição boa', 'Condição muito boa'], NIVEL = ['Ruim', 'Regular', 'Boa', 'Muito boa'];
 const ORI = {swell: 'Swell', vento: 'Onda de vento', misto: 'Misto'}, COR = {swell: 'var(--azul)', vento: 'var(--laranja)', misto: 'url(#misto)'};
 const marca = (n) => `<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${n >= 1 ? 'M3 8.5 6.5 12 13 4.5' : 'M3.5 8h9'}"/></svg></i>`;
-const selo = (n, c = 'ver') => `<span class="${c} v${n}">${marca(n)}${VER[n]}</span>`;
-const corpo = (m) => m < .35 ? 'no tornozelo' : m < .7 ? 'no joelho' : m < 1.15 ? 'na cintura' : m < 1.45 ? 'no peito' : m < 1.75 ? 'na cabeça' : 'acima da cabeça';
+const selo = (n, c = 'ver') => `<span class="${c} v${n}" title="${VER[n]}">${marca(n)}${NIVEL[n]}</span>`;
+const corpo = (m) => m < .35 ? 'na altura do tornozelo' : m < .7 ? 'na altura do joelho' : m < 1.15 ? 'na altura da cintura' : m < 1.45 ? 'na altura do peito' : m < 1.75 ? 'na altura da cabeça' : 'acima da cabeça';
 const forca = (k) => k <= 9 ? 'fraco' : k <= 19 ? 'leve' : k <= 30 ? 'moderado' : 'forte';
+/* o que o vento faz com a onda, nos mesmos limites da nota (5, 10 e 15 nos). O seo.py tem a mesma regra. */
+const efeito = (tipo, k) => k <= 9 ? 'quase não interfere na formação' : tipo === 'terral' ? (k <= 28 ? 'favorece a formação e deixa a parede lisa' : 'segura a onda e dificulta a entrada') : tipo === 'lateral' ? (k <= 19 ? 'altera pouco a superfície' : 'deixa a superfície irregular') : (k <= 19 ? 'deixa a superfície irregular' : 'desorganiza a onda e prejudica a formação');
+const ENTRA = ['Praia protegida dessa direção: a onda deve chegar bem menor.', 'A ondulação entra de lado e deve chegar menor.', 'A ondulação entra direto na praia.'];
 const onda = (r) => { const h = Math.min(40, r.H * 19), y = 44; return `<svg class="o" viewBox="0 0 64 46" aria-hidden="true"><path fill="${COR[r.origem]}" style="fill:${COR[r.origem]}" d="M0 ${y}C17 ${y} 23 ${y - h * .5} 33 ${y - h}C${33 + h * .24} ${y - h * 1.02} ${35 + h * .5} ${y - h * .86} ${33 + h * .47} ${y - h * .56}C${33 + h * .34} ${y - h * .74} ${34 + h * .12} ${y - h * .5} ${34 + h * .18} ${y - h * .26}C${35 + h * .26} ${y - 1} ${38 + h * .5} ${y} 64 ${y}Z"/></svg>`; };
 const gira = (g) => `style="transform:rotate(${(g + 180) % 360}deg)"`;
 const setaV = (g) => `<svg ${gira(g)} aria-hidden="true"><use href="#seta"/></svg>`;
@@ -573,8 +576,8 @@ const onde = (p) => p.n + ', ' + p.mun + ' ' + p.uf;
 
 $$('[data-legenda]').forEach((e) => { e.innerHTML = Object.keys(ORI).map((k) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${COR[k]}"/></svg>${ORI[k]}</span>`).join(''); });
 { const g = new Date(PREV.gerado), hm = (t) => `${t.getDate()}/${t.getMonth() + 1} às ${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}`, velha = agora - g > 30 * 36e5;
-  $('#aviso').hidden = !velha; $('#aviso p').textContent = `Esta previsão é de ${hm(g)} e está atrasada. Confira de novo antes de ir.`;
-  $('#lido').textContent = `Previsão atualizada em ${hm(g)}. O site busca dados novos sozinho, quatro vezes por dia.`;
+  $('#aviso').hidden = !velha; $('#aviso p').textContent = `Esta previsão é de ${hm(g)} e está desatualizada. Confira novamente antes de sair.`;
+  $('#lido').textContent = `Previsão atualizada em ${hm(g)}. Os dados são renovados quatro vezes por dia.`;
 }
 const pintaAte = () => { const z = D[fim() - 1]; $('#ate').textContent = `${z.d} de ${z.mes}`; };
 
@@ -635,14 +638,14 @@ const pintaPico = () => {
   $('#p-nome').textContent = p.n; $('#cidade').textContent = p.mun + ', ' + p.est; $('#quando').textContent = nomeDia(d);
   $('#fav').setAttribute('aria-pressed', guardado('meu') === p.id);
   $('#p-alt').innerHTML = br(r.H) + '<small>m</small>';
-  $('#p-en').innerHTML = `${br(r.j, 0)} J<u>,\u00a0${FAIXA_J[r.fj]}</u>`;
+  $('#p-en').innerHTML = `${br(r.j, 0)} J<u>,\u00a0energia ${FAIXA_J[r.fj]}</u>`;
   $('#p-en').setAttribute('aria-label', `Energia da onda: ${br(r.j, 0)} joules, ${FAIXA_J[r.fj]}`);
   $('#p-selo').outerHTML = `<span class="selo v${r.nv}" id="p-selo">${marca(r.nv)}${VER[r.nv]}</span>`;
-  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo}, ${r.v} km/h.${r.en === 0 ? ' Esta praia fica abrigada dessa ondulação: deve chegar bem menor.' : r.en === 1 ? ' A ondulação entra de lado e deve chegar menor.' : ''}`;
+  $('#frase').textContent = `${ORI[r.origem]} de ${r.T} s, ${corpo(r.H)}. Vento ${forca(r.v)} ${r.tipo} de ${r.v} km/h: ${efeito(r.tipo, r.v)}. ${ENTRA[r.en]}${r.fj === 4 && r.en ? ' Energia muito alta: mar para surfista experiente.' : ''}`;
   $$('.turno button').forEach((b) => { const h = +b.dataset.h; b.disabled = !le(st.id, st.dia, h); b.style.opacity = b.disabled ? .45 : 1; b.setAttribute('aria-pressed', h === r.hora); });
   $('#desenho').setAttribute('aria-label', `Desenho em escala: onda de ${br(r.H)} metros, ${corpo(r.H)} de uma pessoa de 1,70 m`);
   const rola = $('#faixa').scrollLeft, trocou = $('#faixa').dataset.p !== p.id, foco = document.activeElement?.closest?.('#faixa');
-  const G = [['Dá pra planejar', 0, 4], ['Tendência', 5, 9], ['Só indicação', 10, 99]].map(([t, a, b]) => [t, D.filter((q) => q.i >= ini && q.i < fim() && q.i - ini >= a && q.i - ini <= b)]).filter((g) => g[1].length);
+  const G = [['Mais confiável', 0, 4], ['Tendência', 5, 9], ['Baixa confiança', 10, 99]].map(([t, a, b]) => [t, D.filter((q) => q.i >= ini && q.i < fim() && q.i - ini >= a && q.i - ini <= b)]).filter((g) => g[1].length);
   $('#faixa').innerHTML = G.map(([t, ds]) => `<div class="gr"><p>${t}</p><div>${ds.map((q) => { const m = maior(doDia(p.id, q.i)); return `<button type="button" class="dia" data-d="${q.i}" aria-pressed="${q.i === st.dia}" aria-label="${nomeDia(q)}: ${br(m.H)} metros, ${ORI[m.origem]}, ${m.T} segundos, vento ${m.v} km/h"><span class="s">${rel(q.i) ?? q.w}</span><span class="n num">${q.d}</span>${onda(m)}<span class="a num">${br(m.H)} m</span><span class="p">${m.T} s</span><span class="k num">${setaV(m.wdir)}${m.v}</span><span class="u">km/h</span></button>`; }).join('')}</div></div>`).join('') + (presos() ? `<button type="button" class="mais-dias" data-libera><b>Mais ${presos()} dias</b><span>Cadastre-se e veja a previsão completa, até ${D.at(-1).d}/${D.at(-1).m}.</span><i>Quero me cadastrar</i></button>` : '');
   $('#faixa').dataset.p = p.id; $('#faixa').scrollLeft = rola;
   const on = $('#faixa [aria-pressed=true]'), f = $('#faixa');
@@ -654,27 +657,27 @@ const pintaPico = () => {
   $('#bussola').innerHTML = `<circle r="72" fill="#7cc6de"/><g transform="rotate(${p.frente})"><path d="M-72 0A72 72 0 0 0 72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0Z" fill="#f3cf9e" stroke="#f3cf9e"/><path d="M72 0C52-7 34-5 14 1S-30 7-46 2-64-3-72 0" fill="none" stroke="#fff" stroke-width="4"/></g>${[['N', 0, -81], ['S', 0, 92], ['L', 86, 5], ['O', -87, 5]].map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('')}${seta(r.dir, r.origem === 'misto' ? 'url(#misto)' : COR[r.origem], 7, 70, 6)}${seta(r.wdir, 'var(--ink)', 2.6, 70, 22)}`;
   $('#vem').innerHTML = `<p><small><i style="background:${r.origem === 'misto' ? 'linear-gradient(135deg,var(--azul) 50%,var(--laranja) 50%)' : COR[r.origem]}"></i>Onda</small><b>${ROSA[ri(r.dir)]}</b><em>${POR[ri(r.dir)]}</em></p><p><small><i style="background:var(--ink)"></i>Vento</small><b>${ROSA[ri(r.wdir)]}</b><em>${POR[ri(r.wdir)]}</em></p>`;
   const mx = Math.max(1.5, cp.H), barra = (t, H, T, dir, c) => `<div class="barra"><p><b>${t}</b><span class="num">${H == null ? '' : br(H) + ' m, ' + T + ' s, ' + ROSA[ri(dir)]}</span></p><div><i style="width:${(H ?? 0) / mx * 100}%;background:${c}"></i></div></div>`;
-  const diz = cp.vH == null ? (cp.origem === 'vento' ? `O modelo não separou a vaga nesta hora. Com ${cp.T} s de período, o mar é curto, com jeito de onda de vento.` : 'O modelo não separou vaga nesta hora: o mar é quase todo ondulação.') : cp.origem === 'vento' ? `Mar curto, de ${cp.T} s. Quem manda é o vento de perto.` : cp.origem === 'misto' ? 'Tem swell chegando, com vaga do vento por cima.' : 'A ondulação de longe é quem manda.';
+  const diz = cp.vH == null ? (cp.origem === 'vento' ? `O modelo não separou a vaga nesta hora. Com ${cp.T} s de período, o mar tem característica de onda de vento.` : 'O modelo não separou vaga nesta hora: o mar é formado quase só por ondulação.') : cp.origem === 'vento' ? `Mar de período curto, ${cp.T} s, formado principalmente pelo vento local.` : cp.origem === 'misto' ? 'Há swell chegando, com vaga do vento local sobreposta. A formação tende a ser menos organizada.' : 'O swell predomina: ondulação mais organizada.';
   $('#h-parte').innerHTML = 'Swell ou vento?' + outra;
   $('#parte').innerHTML = (cp.sH == null ? '' : barra(cp.vH == null && cp.origem === 'vento' ? 'Ondulação curta' : 'Ondulação', cp.sH, cp.sT, cp.sDir, cp.vH == null && cp.origem === 'vento' ? 'var(--laranja)' : 'var(--azul)')) + (cp.vH == null ? '' : barra('Vaga do vento', cp.vH, cp.vT, cp.vDir, 'var(--laranja)')) + `<p class="nota">${diz}</p>`;
-  const TV = {terral: 'Terral: sopra da terra e deixa a onda lisa.', maral: 'Maral: sopra do mar e mexe a onda.', lateral: 'Lateral: cruza a praia e mexe um pouco a onda.'};
-  $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}${r.v <= 9 ? ' Fraco assim, quase não atrapalha.' : ''}</p>`;
+  const TV = {terral: 'Terral, da terra para o mar', maral: 'Maral, do mar para a terra', lateral: 'Lateral, cruzando a praia'};
+  $('#vento').innerHTML = `<div class="ven"><b class="num">${r.v}</b><span>km/h${r.raj == null ? '' : '<br>rajada de ' + r.raj}</span></div><div class="reg"><i class="r" style="width:${Math.min(100, (r.raj ?? 0) / 50 * 100)}%"></i><i class="v" style="width:${Math.min(100, r.v / 50 * 100)}%"></i></div><div class="esc num"><span>0</span><span>25</span><span>50 km/h</span></div><p class="nota">${TV[r.tipo]}: ${efeito(r.tipo, r.v)}.</p>`;
   const marca3 = [3e5, 8e5, 2e6];
-  $('#energia').innerHTML = `<div class="ven"><b class="num">${br(r.j, 0)}</b><span>J<br>${cap(FAIXA_J[r.fj])}</span></div>`
+  $('#energia').innerHTML = `<div class="ven"><b class="num">${br(r.j, 0)}</b><span>J<br>Energia ${FAIXA_J[r.fj]}</span></div>`
     + `<div class="enb"><i style="width:${larJ(r.j)}%;background:${FUNDO[r.origem]}"></i>${marca3.map((t) => `<u style="left:${larJ(t)}%"></u>`).join('')}</div>`
     + `<div class="enm num"><span>0</span>${marca3.map((t) => `<span style="left:${larJ(t)}%">${curto(t)}</span>`).join('')}</div>`
-    + `<p class="nota">A energia junta altura e per\u00edodo num n\u00famero s\u00f3. Duas ondas de 1,5 m n\u00e3o t\u00eam a mesma for\u00e7a: a de 14 s chega com quatro vezes mais energia que a de 7 s e quebra bem mais grossa. Guarde o n\u00famero de um dia que voc\u00ea curtiu, ele vira sua r\u00e9gua.</p>`;
+    + `<p class="nota">A energia combina altura e per\u00edodo e indica a pot\u00eancia da onda. Duas ondas de 1,5 m podem ser muito diferentes: a de 14 s tem quatro vezes a energia da de 7 s e quebra com mais pot\u00eancia. Compare este valor com o de dias que voc\u00ea j\u00e1 surfou neste pico.</p>`;
   const ant = cp.hora === 15 ? le(p.id, cp.dia, 9) : le(p.id, cp.dia - 1, 9), dp = ant ? cp.hpa - ant.hpa : null, ec = [9, 15].map((h) => le(p.id, cp.dia, h)).find((q) => q?.eH != null);
-  $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra já resolve.' : p.pt.agua >= 21 ? 'Um short john ajuda.' : p.pt.agua >= 17 ? 'Vá de long john.' : 'Long john grosso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${cp.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (cp.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - cp.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos discordam, vá com calma.') : 'para este pico ou dia'}</span></div>`;
-  $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>');
-  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}, ${br(r.j, 0)} J de energia (${FAIXA_J[r.fj]}). Vento ${r.v} km/h ${r.tipo}. ${VER[r.nv]}${r.nv >= 2 ? '!' : '.'} ${location.origin + location.pathname}#${p.id}`);
+  $('#tri').innerHTML = `<div><small>Água em ${D[0].d}/${D[0].m}</small>${p.pt.agua == null ? '<b class="s">Sem dado</b>' : `<b class="num">${p.pt.agua}<u> °C</u></b><span>${p.pt.agua >= 25 ? 'Lycra é suficiente.' : p.pt.agua >= 21 ? 'Short john recomendado.' : p.pt.agua >= 17 ? 'Long john recomendado.' : 'Long john espesso e bota.'}</span>`}</div><div><small>Pressão</small><b class="num">${cp.hpa}<u> hPa</u></b><span>${dp == null ? '' : dp === 0 ? 'Estável' : (dp > 0 ? 'Subiu ' : 'Caiu ') + Math.abs(dp) + (cp.hora === 15 ? ' desde a manhã' : ' desde ontem')}</span></div><div><small>Modelo europeu</small><b class="num${ec ? '' : ' s'}">${ec ? br(ec.eH) + '<u> m</u>' : 'Sem dado'}</b><span>${ec ? ec.eT + ' s de período. ' + (Math.abs(ec.eH - cp.H) <= .3 ? 'Os dois modelos concordam.' : 'Os modelos divergem: confiança menor.') : 'para este pico ou dia'}</span></div>`;
+  $('#tri').insertAdjacentHTML('beforeend', '<a class="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a>');
+  $('.zap').href = 'https://wa.me/?text=' + encodeURIComponent(`Check do Pico: ${onde(p)}, ${rel(d.i) ?? d.wl} ${d.d}/${d.m} às ${r.hora}h. ${VER[r.nv]}. Onda ${br(r.H)} m, ${r.T} s, ${ORI[r.origem].toLowerCase()}. Energia ${FAIXA_J[r.fj]} (${br(r.j, 0)} J). Vento ${r.v} km/h ${r.tipo}: ${efeito(r.tipo, r.v)}. ${location.origin + location.pathname}#${p.id}`);
   const tops = D.filter((q) => q.i >= ini && q.i < fim()).map((q) => melhor(doDia(p.id, q.i))).sort((a, b) => b.nota - a.nota || a.dia - b.dia).slice(0, 3).sort((a, b) => a.dia - b.dia);
-  $('#t3').textContent = 'Os melhores dias em ' + p.n;
-  $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Ainda é tendência.' : 'Ainda longe, só indicação.'}</span></button></li>`).join('');
+  $('#t3').textContent = 'Melhores condições em ' + p.n;
+  $('#top3').innerHTML = tops.map((q) => `<li><button type="button" data-pico="${p.id}" data-dia="${q.dia}" data-hora="${q.hora}"><span class="h num">${br(q.H)} m</span><span class="d">${cap(rel(q.dia) ?? D[q.dia].wl)}, ${D[q.dia].d}/${D[q.dia].m}, ${q.hora}h</span><span class="x">${ORI[q.origem]}, ${q.T} s. Vento ${q.v} km/h ${q.tipo}. ${VER[q.nv]}. ${q.dia - ini <= 4 ? '' : q.dia - ini <= 9 ? 'Tendência, ainda pode mudar.' : 'Baixa confiança pela distância.'}</span></button></li>`).join('');
   const per = COM.filter((q) => q !== p).map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 8), KM = new Map(per.map((x) => [x.q, x.km]));
-  $('#o-tit').textContent = 'Perto de ' + p.n + ', ' + (rel(d.i) ?? d.wl);
+  $('#o-tit').textContent = 'Condições perto de ' + p.n + ', ' + (rel(d.i) ?? d.wl);
   $('#outros').innerHTML = ordena(per.map((x) => x.q), st.dia, 'nota').map((q) => linha(q, KM.get(q.p))).join('');
-  $('#de').textContent = `Onda de mar aberto, do ponto de previsão a ${p.km} km daqui.`;
+  $('#de').textContent = `Altura da onda em mar aberto, no ponto de previsão a ${p.km} km desta praia. O fundo altera o tamanho na arrebentação.`;
   pintaHoras();
 };
 const pintaHoras = () => {
@@ -702,12 +705,12 @@ const pintaHoras = () => {
   $('#hh-t1').innerHTML = `<b class="num">${br(r.H)}<u> m</u></b><span class="num">${r.T} s</span><em>${ROSA[ri(r.dir)]}</em><span class="num">${br(r.j, 0)} J</span><span>${ORI[r.origem].toLowerCase()}, ${r.hora}h</span>`;
   $('#hh-t2').innerHTML = `<b class="num">${r.v}<u> km/h</u></b>${r.raj == null ? '' : `<span class="num">rajada ${r.raj}</span>`}<em>${ROSA[ri(r.wdir)]}</em><span>${r.tipo}, ${r.hora}h</span>`;
   $('#hh-leg2').innerHTML = ['Vento', 'Rajada'].map((t, i) => `<span><svg aria-hidden="true"><rect width="16" height="16" style="fill:${i ? 'var(--graj)' : 'var(--laranja)'}"/></svg>${t}</span>`).join('');
-  $('#hh-nota').textContent = `O modelo lê o mar de ${PREV.passo} em ${PREV.passo} horas. Toque numa hora para ver a ficha dela.` + (st.dia - ini > 4 ? ' Tão longe, a hora certa ainda muda bastante.' : '');
+  $('#hh-nota').textContent = `O modelo lê o mar de ${PREV.passo} em ${PREV.passo} horas. Toque em um horário para ver a leitura completa.` + (st.dia - ini > 4 ? ' Com mais de 5 dias de antecedência, os horários ainda podem mudar.' : '');
 };
 const pintaVazio = () => {
   const p = PICO[st.id], per = COM.map((q) => ({q, km: Math.round(dist(p, q))})).sort((a, b) => a.km - b.km).slice(0, 6);
   $('#v-nome').textContent = p.n; $('#v-cid').textContent = p.mun + ', ' + p.est;
-  $('#v-tit').textContent = per[0].km > 100 ? 'Nenhuma perto ainda, só estas' : 'As mais perto com previsão';
+  $('#v-tit').textContent = per[0].km > 100 ? 'Sem previsão próxima. Praias disponíveis' : 'Praias mais próximas com previsão';
   $('#v-lista').innerHTML = per.map((x) => linha(melhor(doDia(x.q.id, st.dia)), x.km)).join('');
 };
 
@@ -771,7 +774,7 @@ const busca = () => {
   const ufs = `<h3>Praias por estado</h3><div class="ufs">${UFS.map((u2) => `<button type="button" data-uf="${u2}"><b>${EST[u2]}</b><small>${conta(u2, P)} ${conta(u2, P) === 1 ? 'praia' : 'praias'}</small></button>`).join('')}</div>`;
   if (!t) { const id = guardado('meu') ?? guardado('ultimo'); res.innerHTML = (id ? `<h3>${guardado('meu') ? 'Seu pico' : 'Visto por último'}</h3>` + item(PICO[id]) : '') + ufs; return; }
   const {ls, quase} = acharPraias(t);
-  if (ls.length) { res.innerHTML = (quase ? '<p class="nada"></p>' : '') + ls.slice(0, 60).map((p) => item(p)).join(''); if (quase) $('.nada').textContent = `Não achamos "${q.value.trim()}". Será que é uma destas?`; else $('button', res).classList.add('on'); }
+  if (ls.length) { res.innerHTML = (quase ? '<p class="nada"></p>' : '') + ls.slice(0, 60).map((p) => item(p)).join(''); if (quase) $('.nada').textContent = `Não achamos "${q.value.trim()}". Veja opções parecidas:`; else $('button', res).classList.add('on'); }
   else { res.innerHTML = '<p class="nada"></p>' + ufs; $('.nada').textContent = `Ainda não temos "${q.value.trim()}". Procure pelo estado:`; }
 };
 const abre = () => { q.value = ''; filtro = null; busca(); dlg.showModal(); dlg.scrollTop = 0; q.focus(); };
