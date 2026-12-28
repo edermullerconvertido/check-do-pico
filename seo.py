@@ -63,9 +63,10 @@ POR = ["norte", "norte nordeste", "nordeste", "leste nordeste", "leste", "leste 
 SEM = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-VER = ["Melhor esperar", "Fraquinho", "Dá pra surfar", "Vale a queda"]
+VER = ["Condição ruim", "Condição regular", "Condição boa", "Condição muito boa"]
+NIVEL = ["Ruim", "Regular", "Boa", "Muito boa"]  # a mesma escala, para a coluna Condição das tabelas
 ORI = {"swell": "Swell", "vento": "Onda de vento", "misto": "Misto"}
-FAIXA_J = ["molinho", "pouca força", "força média", "onda forte", "mar pesado"]
+FAIXA_J = ["muito baixa", "baixa", "moderada", "alta", "muito alta"]
 LIM_J = [1e5, 3e5, 8e5, 2e6]
 
 
@@ -138,8 +139,9 @@ def faixa_j(j):
 
 
 def corpo(m):
-    for lim, txt in ((.35, "no tornozelo"), (.7, "no joelho"), (1.15, "na cintura"),
-                     (1.45, "no peito"), (1.75, "na cabeça")):
+    for lim, txt in ((.35, "na altura do tornozelo"), (.7, "na altura do joelho"),
+                     (1.15, "na altura da cintura"), (1.45, "na altura do peito"),
+                     (1.75, "na altura da cabeça")):
         if m < lim:
             return txt
     return "acima da cabeça"
@@ -147,6 +149,18 @@ def corpo(m):
 
 def forca(k):
     return "fraco" if k <= 9 else "leve" if k <= 19 else "moderado" if k <= 30 else "forte"
+
+
+def efeito(tipo, k):
+    """O que o vento faz com a onda: a mesma regra do efeito() no site/index.html."""
+    if k <= 9:
+        return "quase não interfere na formação"
+    if tipo == "terral":
+        return ("favorece a formação e deixa a parede lisa" if k <= 28
+                else "segura a onda e dificulta a entrada")
+    if tipo == "lateral":
+        return "altera pouco a superfície" if k <= 19 else "deixa a superfície irregular"
+    return "deixa a superfície irregular" if k <= 19 else "desorganiza a onda e prejudica a formação"
 
 
 def lerei(p, v):
@@ -187,8 +201,8 @@ def roupa(c):
     """O que vestir, pelos mesmos limites do site."""
     if c is None:
         return None
-    return ("Lycra já resolve." if c >= 25 else "Um short john ajuda." if c >= 21
-            else "Vá de long john." if c >= 17 else "Long john grosso e bota.")
+    return ("Lycra é suficiente." if c >= 25 else "Short john recomendado." if c >= 21
+            else "Long john recomendado." if c >= 17 else "Long john espesso e bota.")
 
 
 def encurta(txt, limite):
@@ -201,9 +215,9 @@ def encurta(txt, limite):
 
 
 def frase(r):
-    """A leitura em uma frase, do jeito que o site fala."""
+    """A leitura em uma frase, no mesmo tom do site."""
     return (f"onda de {br(r['H'])} m ({corpo(r['H'])}), {ORI[r['origem']].lower()} "
-            f"de {r['T']} s, vento {forca(r['v'])} de {r['v']} km/h {r['tipo']}")
+            f"de {r['T']} s, vento {forca(r['v'])} {r['tipo']} de {r['v']} km/h")
 
 
 def janelas(ab):
@@ -441,13 +455,13 @@ def tabela_dias(p, por_dia, dias, limite):
             f'<td class="n">{br(maior["H"])} m</td>'
             f'<td class="n">{maior["T"]} s</td>'
             f'<td class="n">{melhor["v"]} km/h {melhor["tipo"]}</td>'
-            f'<td class="v{melhor["nv"]}">{VER[melhor["nv"]]}</td></tr>'
+            f'<td class="v{melhor["nv"]}">{NIVEL[melhor["nv"]]}</td></tr>'
         )
     if not linhas:
         return ""
     return ('<table><caption class="sr">Previsão dia a dia</caption><thead><tr>'
             '<th scope="col">Dia</th><th scope="col">Onda</th><th scope="col">Período</th>'
-            '<th scope="col">Vento</th><th scope="col">Check</th></tr></thead><tbody>'
+            '<th scope="col">Vento</th><th scope="col">Condição</th></tr></thead><tbody>'
             + "".join(linhas) + "</tbody></table>")
 
 
@@ -489,11 +503,11 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
                        f"{VER[r['nv']]}. Previsão dia a dia, swell e melhores dias, "
                        f"4 atualizações por dia.", 165)
         resposta = (f"<p class=\"resposta\"><b>Hoje em {esc(nome)}, às {r['hora']}h:</b> {frase(r)}. "
-                    f"A ondulação vem {POR[ri(r['dir'])]} e "
-                    f"{'entra direto na praia' if r['en'] == 2 else 'entra de lado' if r['en'] == 1 else 'quase não entra'}. "
-                    f"Check do dia: <b class=\"v{r['nv']}\">{VER[r['nv']]}</b>.</p>")
+                    f"A ondulação vem de {POR[ri(r['dir'])]} e "
+                    f"{'entra direto na praia' if r['en'] == 2 else 'entra de lado, por isso deve chegar menor' if r['en'] == 1 else 'quase não entra, porque a costa protege a praia dessa direção'}. "
+                    f"Avaliação do dia: <b class=\"v{r['nv']}\">{VER[r['nv']].lower()}</b>.</p>")
         fichas = [f"{br(r['H'])} m", f"{r['T']} s", f"{ROSA[ri(r['dir'])]}",
-                  f"vento {r['v']} km/h {r['tipo']}", f"{br(r['j'], 0)} J, {FAIXA_J[r['fj']]}"]
+                  f"vento {r['v']} km/h {r['tipo']}", f"{br(r['j'], 0)} J, energia {FAIXA_J[r['fj']]}"]
         if agua:
             fichas.append(f"água {grau(agua)} °C")
         agora_html = '<div class="agora">' + "".join(f"<span>{esc(x)}</span>" for x in fichas) + "</div>"
@@ -520,18 +534,18 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
             d = dt.date.fromisoformat(dias[i])
             linhas.append(f"<li><b>{SEMANA[d.weekday()].capitalize()}, {d.day}/{d.month}, {x['hora']}h</b>: "
                           f"{frase(x)}. <span class=\"v{x['nv']}\">{VER[x['nv']]}</span></li>")
-        melhores = (f"<h2>Os melhores dias em {esc(nome)}</h2><ul>" + "".join(linhas) + "</ul>")
+        melhores = (f"<h2>Melhores condições em {esc(nome)}</h2><ul>" + "".join(linhas) + "</ul>")
 
     tabela = tabela_dias(p, por_dia, dias, DIAS_LIVRES)
     presos = max(0, len(dias) - DIAS_LIVRES)
     aviso = (f"<p>Esta página mostra {DIAS_LIVRES} dias. Os outros {presos} dias, o gráfico de hora em hora "
-             f"e a ficha completa estão no check de {esc(nome)}, de graça, é só se cadastrar.</p>" if presos else "")
+             f"e a leitura completa de {esc(nome)} são gratuitos, mediante cadastro.</p>" if presos else "")
 
     vz = lista_picos(vizinhos, atual=p["id"])
-    aprox = ("<p>A posição desta praia é aproximada. Se você conhece o pico e viu algo fora do lugar, "
-             "escreva para a gente pelo Instagram.</p>" if p["aproximada"] else "")
-    dist = (f"<p>O modelo lê o mar num ponto a {p['km']} km daqui. Fundo, pedra, ilha e boca de rio "
-            f"mudam o que chega na areia.</p>" if p.get("km") else "")
+    aprox = ("<p>A posição desta praia é aproximada. Se você conhece o pico e encontrou alguma diferença, "
+             "fale conosco pelo Instagram.</p>" if p["aproximada"] else "")
+    dist = (f"<p>O modelo calcula o mar em um ponto a {p['km']} km desta praia. Fundo, pedras, ilhas e boca de rio "
+            f"alteram a onda que chega ao pico.</p>" if p.get("km") else "")
 
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": BASE + p["caminho"] + "#pagina",
@@ -559,7 +573,7 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
         sub += " Também chamada de " + ", ".join(p["apelidos"]) + "."
     html += f"<p>{esc(sub)}</p>"
     html += resposta + agora_html
-    html += f'<p><a class="cta" href="{BASE}/#{p["id"]}">Ver o check completo de {esc(nome)}</a></p>'
+    html += f'<p><a class="cta" href="{BASE}/#{p["id"]}">Ver a previsão completa de {esc(nome)}</a></p>'
     if tabela:
         html += f"<h2>Vai dar onda em {esc(nome)} nos próximos dias?</h2>" + tabela + aviso
     html += melhores
@@ -570,11 +584,11 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
     if ranking and ranking[1] > 1:
         pos, total = ranking
         if pos == 1:
-            hoje_extra += (f"<p>Entre os {total} picos de {esc(cidade)}, {esc(nome)} é onde o check "
-                           f"está melhor hoje.</p>")
+            hoje_extra += (f"<p>Entre os {total} picos de {esc(cidade)}, {esc(nome)} tem a melhor "
+                           f"condição prevista para hoje.</p>")
         else:
-            hoje_extra += (f"<p>Entre os {total} picos de {esc(cidade)}, {esc(nome)} está em {pos}º no "
-                           f"check de hoje. Vale olhar os vizinhos antes de pegar a estrada.</p>")
+            hoje_extra += (f"<p>Entre os {total} picos de {esc(cidade)}, {esc(nome)} está em {pos}º na "
+                           f"avaliação de hoje. Compare com os picos vizinhos antes de sair.</p>")
     html += hoje_extra
 
     # de onde a ondulacao precisa vir: isso muda de praia para praia e e o que nenhum concorrente conta
@@ -586,35 +600,35 @@ def pagina_pico(p, prev, dias, vizinhos, agora, ranking=None):
                  f"encontra terra antes e perde força no caminho.</p>")
         if r:
             onde = "entra direto" if r["en"] == 2 else "entra de lado" if r["en"] == 1 else "quase não entra"
-            html += (f"<p>A ondulação de hoje vem {POR[ri(r['dir'])]} e {onde}"
-                     f"{', por isso o check do dia não é dos melhores' if r['en'] == 0 else ''}.</p>")
+            html += (f"<p>A ondulação de hoje vem de {POR[ri(r['dir'])]} e {onde}"
+                     f"{', o que reduz a avaliação do dia' if r['en'] == 0 else ''}.</p>")
 
     # o texto de apoio fala do que esta nesta pagina hoje, nao e o mesmo paragrafo em toda praia
     html += "<h2>Como ler esta previsão</h2>"
     if r:
         if r["origem"] == "swell":
-            html += (f"<p>A onda de hoje é <b>swell</b>: ondulação formada longe daqui, que chega "
-                     f"organizada e com {r['T']} s entre uma onda e outra. Período alto quebra mais grosso: "
-                     f"a energia de hoje dá {br(r['j'], 0)} joules por metro de frente de onda, "
-                     f"o que é {FAIXA_J[r['fj']]}.</p>")
+            html += (f"<p>A onda de hoje é <b>swell</b>: ondulação formada longe da costa, que chega "
+                     f"mais organizada, com {r['T']} s entre uma onda e outra. Quanto maior o período, maior a "
+                     f"potência na arrebentação. A energia de hoje é {FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por "
+                     f"metro de frente de onda.</p>")
         elif r["origem"] == "vento":
-            html += (f"<p>A onda de hoje é <b>onda de vento</b>: o vento de perto levantou o mar, que chega "
-                     f"curto, de {r['T']} s, e molinho. Quem manda num mar desses é o vento da hora, não "
-                     f"a ondulação de longe. A energia de hoje dá {br(r['j'], 0)} joules por metro de frente "
-                     f"de onda, o que é {FAIXA_J[r['fj']]}.</p>")
+            html += (f"<p>A onda de hoje é <b>onda de vento</b>: mar gerado pelo vento local, com período "
+                     f"curto, de {r['T']} s, e menos potência que um swell da mesma altura. Nesse cenário, a "
+                     f"qualidade depende principalmente do vento de cada horário. A energia de hoje é "
+                     f"{FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por metro de frente de onda.</p>")
         else:
-            html += (f"<p>Hoje o mar é <b>misto</b>: tem swell de longe e vaga do vento de perto na mesma "
-                     f"hora, com {r['T']} s de período. A energia dá {br(r['j'], 0)} joules por metro de "
-                     f"frente de onda, o que é {FAIXA_J[r['fj']]}.</p>")
-        qual = {"terral": "sopra da terra para o mar e deixa a onda lisa",
-                "maral": "sopra do mar e mexe a onda",
-                "lateral": "vem de lado e mexe menos que o maral"}[r["tipo"]]
+            html += (f"<p>Hoje o mar é <b>misto</b>: swell e vaga do vento local chegam ao mesmo "
+                     f"tempo, com {r['T']} s de período, e a formação tende a ser menos organizada. A energia é "
+                     f"{FAIXA_J[r['fj']]}: {br(r['j'], 0)} joules por metro de frente de onda.</p>")
+        qual = {"terral": "sopra da terra para o mar", "maral": "sopra do mar para a terra",
+                "lateral": "cruza a praia"}[r["tipo"]] + " e " + efeito(r["tipo"], r["v"])
         html += (f"<p>O vento de hoje é <b>{r['tipo']}</b>, de {r['v']} km/h: {qual}. "
-                 f"A altura de {br(r['H'])} m é a da onda em mar aberto em frente à praia, não a da onda que "
-                 f"quebra: dá mais ou menos {corpo(r['H'])} de quem está na água, e muda com o fundo.</p>")
+                 f"A altura de {br(r['H'])} m é a da onda em mar aberto em frente à praia, não a da "
+                 f"arrebentação. Como referência, equivale a uma onda {corpo(r['H'])} do surfista, e o fundo "
+                 f"pode aumentar ou reduzir esse tamanho.</p>")
     else:
         html += ("<p><b>Altura</b> é a da onda em mar aberto em frente à praia, não a da onda que quebra. "
-                 "<b>Período</b> é o tempo entre uma onda e outra: quanto maior, mais grossa ela quebra.</p>")
+                 "<b>Período</b> é o tempo entre uma onda e outra: quanto maior, mais potência na arrebentação.</p>")
     html += dist + aprox
     if vz:
         html += f"<h2>Picos perto de {esc(nome)}</h2>" + vz
@@ -640,9 +654,10 @@ def markdown_pico(p, titulo, desc, r, por_dia, dias, vizinhos, agora):
               f"- Origem: {ORI[r['origem']]}",
               f"- Direção da ondulação: {ROSA[ri(r['dir'])]} ({POR[ri(r['dir'])]})",
               f"- Vento: {r['v']} km/h {r['tipo']} ({forca(r['v'])})",
-              f"- Energia da onda: {br(r['j'], 0)} J por metro de frente ({FAIXA_J[r['fj']]})",
-              f"- Check do dia: {VER[r['nv']]}", ""]
-    L += ["## Dia a dia", "", "| Dia | Onda | Período | Vento | Check |", "| --- | --- | --- | --- | --- |"]
+              f"- Energia da onda: {br(r['j'], 0)} J por metro de frente (energia {FAIXA_J[r['fj']]})",
+              f"- Efeito do vento: {efeito(r['tipo'], r['v'])}",
+              f"- Avaliação do dia: {VER[r['nv']].lower()}", ""]
+    L += ["## Dia a dia", "", "| Dia | Onda | Período | Vento | Condição |", "| --- | --- | --- | --- | --- |"]
     for i, iso in enumerate(dias[:DIAS_LIVRES]):
         rs = por_dia.get(i)
         if not rs:
@@ -651,7 +666,7 @@ def markdown_pico(p, titulo, desc, r, por_dia, dias, vizinhos, agora):
         maior = max(rs, key=lambda x: x["H"])
         d = dt.date.fromisoformat(iso)
         L.append(f"| {SEMANA[d.weekday()]}, {d.day}/{d.month} | {br(maior['H'])} m | {maior['T']} s | "
-                 f"{melhor['v']} km/h {melhor['tipo']} | {VER[melhor['nv']]} |")
+                 f"{melhor['v']} km/h {melhor['tipo']} | {NIVEL[melhor['nv']]} |")
     L += ["", "## Picos perto", ""]
     for q in vizinhos[:6]:
         if q["id"] != p["id"]:
@@ -680,10 +695,10 @@ def pagina_cidade(uf, cidade, picos, prev, dias, agora, hoje_por_pico):
             melhor_hoje = (q, r)
     if melhor_hoje:
         q, r = melhor_hoje
-        desc = encurta(f"Onde está melhor em {cidade} hoje: {q['nome']}, {br(r['H'])} m e vento de "
+        desc = encurta(f"Melhor condição em {cidade} hoje: {q['nome']}, {br(r['H'])} m e vento de "
                        f"{r['v']} km/h {r['tipo']}. Compare os {n} picos de {cidade} ({uf}) "
                        f"lado a lado.", 165)
-        resposta = (f'<p class="resposta"><b>Onde está melhor em {esc(cidade)} hoje:</b> '
+        resposta = (f'<p class="resposta"><b>Melhor condição em {esc(cidade)} hoje:</b> '
                     f'<a href="{BASE}{q["caminho"]}">{esc(q["nome"])}</a>, com {frase(r)}. '
                     f'<span class="v{r["nv"]}">{VER[r["nv"]]}</span>.</p>')
     else:
@@ -711,7 +726,7 @@ def pagina_cidade(uf, cidade, picos, prev, dias, agora, hoje_por_pico):
     html += resposta
     html += f"<h2>Os picos de {esc(cidade)}</h2>" + lista_picos(picos, mostra_cidade=False, dados=hoje_por_pico)
     html += ("<p>Cada pico tem a sua página, com a previsão dia a dia, de onde vem a ondulação, "
-             "se ela entra na praia e os melhores dias para cair.</p>")
+             "se ela entra na praia e os dias com melhor condição.</p>")
     html += f'<p><a class="cta" href="{BASE}/">Buscar outro pico no Check do Pico</a></p>'
     html += f'<p><a href="{BASE}/{PASTA}/{p0["e_slug"]}/">Todas as cidades {PREP[uf]} {esc(estado)}</a></p>'
     html += rodape(f"Previsão atualizada em {agora.astimezone(FUSO):%d/%m às %Hh%M}, quatro vezes por dia. ")
@@ -736,9 +751,9 @@ def pagina_estado(uf, picos, dias, agora, hoje_por_pico):
             melhor = (q, r)
     if melhor:
         q, r = melhor
-        desc = encurta(f"Onde está melhor {PREP[uf]} {estado} hoje: {q['nome']}, em {q['cidade']}, "
+        desc = encurta(f"Melhor condição {PREP[uf]} {estado} hoje: {q['nome']}, em {q['cidade']}, "
                        f"com {br(r['H'])} m. Previsão de ondas em {n} picos e {nc} cidades.", 165)
-        resposta = (f'<p class="resposta"><b>Onde está melhor {PREP[uf]} {esc(estado)} hoje:</b> '
+        resposta = (f'<p class="resposta"><b>Melhor condição {PREP[uf]} {esc(estado)} hoje:</b> '
                     f'<a href="{BASE}{q["caminho"]}">{esc(q["nome"])}</a>, em {esc(q["cidade"])}, com {frase(r)}. '
                     f'<span class="v{r["nv"]}">{VER[r["nv"]]}</span>.</p>')
     else:
@@ -784,7 +799,7 @@ def pagina_indice(picos, agora):
     n = len(picos)
     titulo = f"Previsão de ondas no Brasil: {n} picos de surf, estado por estado"
     desc = (f"Previsão de ondas em {n} picos de surf do litoral brasileiro, de {len(ufs)} estados: "
-            f"altura, período, swell, vento e os melhores dias para cair.")
+            f"altura, período, swell, vento e os dias com melhor condição.")
     itens = [("Início", "/"), ("Previsão de ondas no Brasil", None)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "@id": BASE + cam + "#pagina", "url": BASE + cam,
@@ -865,14 +880,14 @@ def llms(picos, ufs, agora):
          "Quem faz: Convertido Marketing, em Vila Velha (ES), Brasil.", "",
          "## Como ler os números", "",
          "- Altura: a da onda em mar aberto em frente à praia, em metros. Na hora de quebrar ela muda com o fundo.",
-         "- Período: o tempo em segundos entre uma onda e outra. Quanto maior, mais grossa a onda quebra.",
-         "- Swell: ondulação que vem de longe e chega organizada. Onda de vento: a que o vento de perto levanta.",
-         "- Vento terral sopra da terra para o mar e deixa a onda lisa. Maral sopra do mar e mexe a onda. "
-         "Lateral vem de lado.",
-         "- Energia da onda, em joules por metro de frente: junta altura e período num número só. "
-         "Duas ondas de 1,5 m não têm a mesma força, a de 14 s chega com quatro vezes mais energia que a de 7 s.",
-         "- O check de cada dia é um destes: Melhor esperar, Fraquinho, Dá pra surfar, Vale a queda.",
-         "- Até o 5º dia dá para planejar. Do 6º ao 10º é tendência. Daí em diante serve só como indicação.", "",
+         "- Período: o tempo em segundos entre uma onda e outra. Quanto maior, mais potência na arrebentação.",
+         "- Swell: ondulação formada longe da costa, mais organizada. Onda de vento: gerada pelo vento local, com período curto.",
+         "- Vento terral sopra da terra para o mar e, até 28 km/h, favorece a formação. Maral sopra do mar para a "
+         "terra e deixa a superfície irregular. Lateral cruza a praia.",
+         "- Energia da onda, em joules por metro de frente: combina altura e período e indica a potência da onda. "
+         "Entre duas ondas de 1,5 m, a de 14 s tem quatro vezes a energia da de 7 s.",
+         "- A condição de cada dia tem quatro níveis: ruim, regular, boa e muito boa. Mede a qualidade para o surfe, não a segurança.",
+         "- Até o 5º dia a previsão é mais confiável. Do 6º ao 10º é tendência. Depois disso a confiança é baixa.", "",
          "## De onde vêm os dados", "",
          "- Onda, swell, vento, rajada, pressão e temperatura da água: modelos GFS e GFS-Wave da NOAA, "
          "domínio público.",
