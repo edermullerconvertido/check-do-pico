@@ -277,7 +277,7 @@
 {"id": "es-ponta-da-fruta", "nome": "Ponta da Fruta", "cidade": "Vila Velha", "uf": "ES", "lat": -20.5227, "lon": -40.3687, "olha": 118, "abertura": "000020222220000000", "apelidos": ""},
 {"id": "es-ule", "nome": "Ulé", "cidade": "Guarapari", "uf": "ES", "lat": -20.5539, "lon": -40.3885, "olha": 119, "abertura": "002222222210000000", "apelidos": "Praia d'Ulé", "aproximada": true},
 {"id": "es-setibao", "nome": "Setibão", "cidade": "Guarapari", "uf": "ES", "lat": -20.63, "lon": -40.425, "olha": 97, "abertura": "002222222000000000", "apelidos": "Praia do Sol, Setiba Pina", "aproximada": true},
-{"id": "es-setiba", "nome": "Setiba", "cidade": "Guarapari", "uf": "ES", "lat": -20.6343, "lon": -40.4263, "olha": 90, "abertura": "012122000000000000", "apelidos": ""},
+{"id": "es-setiba", "nome": "Setiba", "cidade": "Guarapari", "uf": "ES", "lat": -20.6343, "lon": -40.4263, "olha": 90, "abertura": "000000000000000000", "fator": 0.1, "apelidos": ""},
 {"id": "es-tres-praias", "nome": "Três Praias", "cidade": "Guarapari", "uf": "ES", "lat": -20.6378, "lon": -40.4673, "olha": 113, "abertura": "000112222000000000", "apelidos": "", "aproximada": true},
 {"id": "es-praia-do-morro", "nome": "Praia do Morro", "cidade": "Guarapari", "uf": "ES", "lat": -20.6562, "lon": -40.4902, "olha": 143, "abertura": "000000222200000000", "apelidos": ""},
 {"id": "es-praia-da-cerca", "nome": "Praia da Cerca", "cidade": "Guarapari", "uf": "ES", "lat": -20.6636, "lon": -40.4692, "olha": 158, "abertura": "000122222221110000", "apelidos": "", "aproximada": true},
